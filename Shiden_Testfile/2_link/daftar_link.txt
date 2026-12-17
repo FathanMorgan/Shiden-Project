@@ -1,0 +1,20 @@
+# Daftar link untuk uji cek reputasi (tab Link, atau perintah reputation)
+# Jangan dibuka di browser. Cukup ditempel ke Shiden.
+
+## A. Situs asli, seharusnya bersih
+https://www.google.com
+https://www.wikipedia.org
+
+## B. URL uji resmi Google Safe Browsing (halaman tes, tidak berbahaya, tapi sengaja ditandai)
+http://testsafebrowsing.appspot.com/s/phishing.html
+http://testsafebrowsing.appspot.com/s/malware.html
+http://testsafebrowsing.appspot.com/s/unwanted.html
+
+## C. Domain karangan, tidak terdaftar (VirusTotal: found false, WHOIS: error)
+https://undangan-digital-kita.xyz/download/Undangan_Pernikahan.apk
+cek-resi-kirim.top/update?id=JX88120
+https://sentosa-verifikasi-akun.xyz/login
+
+## D. Link yang di-defang (Shiden harus mengembalikannya ke bentuk asli)
+hxxps://login-akun-aman[.]xyz/verif
+hxxp://testsafebrowsing[.]appspot[.]com/s/phishing.html

@@ -1,0 +1,38 @@
+Return-Path: <bounce@kirim-massal.top>
+Authentication-Results: mx.contoh-penerima.id; spf=fail smtp.mailfrom=kirim-massal.top; dkim=none; dmarc=fail header.from=bank-sentosa.co.id
+From: "Bank Sentosa" <keamanan@bank-sentosa.co.id>
+Reply-To: verifikasi.sentosa@kirim-massal.top
+To: nasabah@contoh-penerima.id
+Subject: PENTING: Akun Anda akan diblokir dalam 24 jam
+Date: Thu, 17 Dec 2026 08:15:00 +0700
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==SHIDEN_BOUNDARY=="
+
+--==SHIDEN_BOUNDARY==
+Content-Type: multipart/alternative; boundary="==SHIDEN_ALT=="
+
+--==SHIDEN_ALT==
+Content-Type: text/plain; charset=utf-8
+
+Yth. Nasabah,
+
+Kami mendeteksi login dari perangkat tidak dikenal. Untuk mencegah pemblokiran, install aplikasi verifikasi terlampir atau login di https://sentosa-verifikasi-akun.xyz/login
+
+Tim Keamanan Bank Sentosa
+
+--==SHIDEN_ALT==
+Content-Type: text/html; charset=utf-8
+
+<p>Yth. Nasabah,</p><p>Kami mendeteksi login dari perangkat tidak dikenal. <a href="https://sentosa-verifikasi-akun.xyz/login">Klik di sini untuk verifikasi</a>.</p>
+
+--==SHIDEN_ALT==--
+
+--==SHIDEN_BOUNDARY==
+Content-Type: application/vnd.android.package-archive; name="Verifikasi_Sentosa.apk"
+Content-Disposition: attachment; filename="Verifikasi_Sentosa.apk"
+Content-Transfer-Encoding: base64
+
+RklMRSBVSkkgU0hJREVOLiBJbmkgYnVrYW4gYXBsaWthc2kgYXRhdSBkb2t1bWVuIGFzbGksIGhh
+bnlhIHRla3MgYmlhc2EuCg==
+
+--==SHIDEN_BOUNDARY==--

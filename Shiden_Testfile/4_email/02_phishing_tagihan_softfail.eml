@@ -1,0 +1,29 @@
+Authentication-Results: mx.contoh-penerima.id; spf=softfail smtp.mailfrom=tagihan-online.xyz; dkim=fail; dmarc=none
+From: "Layanan Tagihan" <billing@tagihan-online.xyz>
+To: pelanggan@contoh-penerima.id
+Subject: Tagihan Anda belum dibayar - denda Rp250.000
+Date: Thu, 17 Dec 2026 09:40:00 +0700
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==SHIDEN_BOUNDARY=="
+
+--==SHIDEN_BOUNDARY==
+Content-Type: multipart/alternative; boundary="==SHIDEN_ALT=="
+
+--==SHIDEN_ALT==
+Content-Type: text/plain; charset=utf-8
+
+Tagihan Anda bulan ini belum dibayar. Hindari denda dengan membayar di bit.ly/bayar-tagihan-2026 atau lihat rincian di http://198.51.100.23/invoice
+
+Rincian terlampir.
+
+--==SHIDEN_ALT==--
+
+--==SHIDEN_BOUNDARY==
+Content-Type: application/octet-stream; name="Rincian_Tagihan.pdf.exe"
+Content-Disposition: attachment; filename="Rincian_Tagihan.pdf.exe"
+Content-Transfer-Encoding: base64
+
+RklMRSBVSkkgU0hJREVOLiBJbmkgYnVrYW4gYXBsaWthc2kgYXRhdSBkb2t1bWVuIGFzbGksIGhh
+bnlhIHRla3MgYmlhc2EuCg==
+
+--==SHIDEN_BOUNDARY==--

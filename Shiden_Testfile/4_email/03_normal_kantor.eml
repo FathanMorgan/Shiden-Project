@@ -1,0 +1,33 @@
+Authentication-Results: mx.contoh-penerima.id; spf=pass smtp.mailfrom=kantor-contoh.id; dkim=pass header.d=kantor-contoh.id; dmarc=pass header.from=kantor-contoh.id
+From: "Rina (HRD)" <rina@kantor-contoh.id>
+To: tim@kantor-contoh.id
+Subject: Jadwal gathering kantor
+Date: Wed, 16 Dec 2026 15:02:00 +0700
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==SHIDEN_BOUNDARY=="
+
+--==SHIDEN_BOUNDARY==
+Content-Type: multipart/alternative; boundary="==SHIDEN_ALT=="
+
+--==SHIDEN_ALT==
+Content-Type: text/plain; charset=utf-8
+
+Halo tim,
+
+Gathering kantor jadi hari Sabtu jam 9 pagi. Rundown terlampir.
+Lokasi: https://maps.google.com/?q=Kebun+Raya+Bogor
+
+Salam,
+Rina
+
+--==SHIDEN_ALT==--
+
+--==SHIDEN_BOUNDARY==
+Content-Type: text/plain; name="Rundown_Gathering.txt"
+Content-Disposition: attachment; filename="Rundown_Gathering.txt"
+Content-Transfer-Encoding: base64
+
+RklMRSBVSkkgU0hJREVOLiBJbmkgYnVrYW4gYXBsaWthc2kgYXRhdSBkb2t1bWVuIGFzbGksIGhh
+bnlhIHRla3MgYmlhc2EuCg==
+
+--==SHIDEN_BOUNDARY==--

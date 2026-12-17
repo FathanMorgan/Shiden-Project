@@ -1,0 +1,7 @@
+Catatan untuk menguji pengambilan link:
+1. Link yang di-defang: hxxps://login-akun-aman[.]xyz/verif dan hxxp://203.0.113[.]77/panel
+2. Link di dalam kurung (lihat https://contoh-situs.com/halaman_(versi2)) harus utuh.
+3. Link di akhir kalimat: buka www.promo-gratis-2026.com/klaim.
+4. Alamat email tidak boleh dianggap domain: admin@kantor-saya.com dan cs@bank-sentosa.co.id
+5. Link tanpa https: s.id/hadiah-kamu, dan IP polos 192.0.2.10
+6. Nominal Rp1.500.000 dan versi 2.1.3 bukan IP atau domain.
