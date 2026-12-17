@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+pydantic-settings
+httpx
+google-genai
+python-whois
+tldextract
+pytest

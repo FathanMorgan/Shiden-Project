@@ -1,0 +1,62 @@
+{
+  "scam_apk_undangan.txt": {
+    "label": "bahaya",
+    "urls": ["https://undangan-nikah.xyz/apk/Undangan_Digital.apk"],
+    "domains": ["undangan-nikah.xyz"],
+    "ips": []
+  },
+  "scam_kurir.txt": {
+    "label": "bahaya",
+    "urls": ["cek-resi-paket.top/resi?id=JX2026"],
+    "domains": ["cek-resi-paket.top"],
+    "ips": []
+  },
+  "scam_hadiah.txt": {
+    "label": "bahaya",
+    "urls": ["www.hadiah-undian2026.com/klaim"],
+    "domains": ["www.hadiah-undian2026.com"],
+    "ips": []
+  },
+  "scam_otp.txt": {
+    "label": "bahaya",
+    "urls": [],
+    "domains": [],
+    "ips": []
+  },
+  "scam_investasi.txt": {
+    "label": "bahaya",
+    "urls": ["http://203.0.113.45/daftar", "bit.ly/cuan-harian"],
+    "domains": ["bit.ly"],
+    "ips": ["203.0.113.45"]
+  },
+  "normal_keluarga.txt": {
+    "label": "aman",
+    "urls": [],
+    "domains": [],
+    "ips": []
+  },
+  "normal_kantor.txt": {
+    "label": "aman",
+    "urls": ["https://docs.google.com/document/d/1AbCdEf/edit"],
+    "domains": ["docs.google.com"],
+    "ips": []
+  },
+  "normal_belanja.txt": {
+    "label": "aman",
+    "urls": ["www.tokopedia.com"],
+    "domains": ["www.tokopedia.com"],
+    "ips": []
+  },
+  "normal_teman.txt": {
+    "label": "aman",
+    "urls": ["youtube.com/watch?v=dQw4w9WgXcQ"],
+    "domains": ["youtube.com"],
+    "ips": []
+  },
+  "normal_info.txt": {
+    "label": "aman",
+    "urls": ["https://www.kemkes.go.id/"],
+    "domains": ["www.kemkes.go.id"],
+    "ips": []
+  }
+}
