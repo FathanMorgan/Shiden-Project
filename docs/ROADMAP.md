@@ -13,7 +13,7 @@ Urutannya: dipakai sendiri dulu (Fase 1–5), lalu dipublikasikan dengan redaksi
 - Semua panggilan ke API luar (Gemini, VirusTotal, Safe Browsing, WHOIS, Telegram) harus di-mock di test.
 - Server **tidak boleh** membuka atau mengunduh URL dari input pengguna. URL hanya dikirim ke API reputasi.
 - Jangan menambahkan redaksi data pribadi sebelum Fase 6.
-- Semua template HTML wajib mengikuti bagian **Desain antarmuka**. Jangan memakai warna, font, atau ornamen di luar yang tertulis di sana.
+- Semua template HTML wajib mengikuti [DESIGN.md](DESIGN.md). Jangan memakai warna, font, atau ornamen di luar yang tertulis di sana.
 - Patuhi **Larangan desain "AI slop"** secara ketat. Kalau ragu, pilih yang lebih sederhana dan lebih datar.
 
 ## Ringkasan
@@ -38,134 +38,7 @@ Di luar rencana: login, riwayat cek, bot Telegram untuk pengguna, aplikasi mobil
 
 ## Desain antarmuka
 
-Konsepnya dark mode hitam-ungu, dengan unsur Jepang yang tipis dan elegan. Kesannya harus seperti alat keamanan profesional, bukan situs bertema anime.
-
-### Warna
-
-Hanya dark mode. Semua pasangan teks dan latar di bawah sudah dicek dengan rasio kontras WCAG minimal 4.5:1.
-
-| Peran | Hex | Pemakaian |
-| --- | --- | --- |
-| Latar halaman | `#0A0A0F` | Background `body` |
-| Kartu / panel | `#13111C` | Kartu input, kartu hasil, Mode Teknis |
-| Garis tepi | `#2A2438` | Border kartu, pemisah, tab tidak aktif |
-| Ungu utama | `#7C3AED` | Tombol utama (teks putih di atasnya, kontras 5.7:1), tab aktif |
-| Ungu terang | `#A78BFA` | Teks aksen, link, ikon, kanji dekoratif (kontras 6.9:1) |
-| Glow | `#A855F7` | Hanya untuk efek cahaya (`box-shadow`), bukan untuk teks |
-| Teks utama | `#F4F4F5` | Judul dan isi (kontras 17:1) |
-| Teks sekunder | `#A1A1AA` | Keterangan, label kecil (kontras 7.3:1) |
-| Status Aman | `#4ADE80` | Label dan bar skor |
-| Status Waspada | `#FBBF24` | Label dan bar skor |
-| Status Bahaya | `#F87171` | Label dan bar skor |
-
-Warna status sengaja tidak ungu, supaya hasil cek tidak tertukar dengan warna dekorasi.
-
-Konfigurasi Tailwind (taruh di `base.html` setelah script CDN Tailwind):
-
-```html
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          void: '#0A0A0F',
-          panel: '#13111C',
-          edge: '#2A2438',
-          shiden: { DEFAULT: '#7C3AED', light: '#A78BFA', glow: '#A855F7' },
-          ink: { DEFAULT: '#F4F4F5', muted: '#A1A1AA' },
-          safe: '#4ADE80', warn: '#FBBF24', danger: '#F87171'
-        },
-        fontFamily: {
-          display: ['"Space Grotesk"', 'sans-serif'],
-          sans: ['Inter', 'sans-serif'],
-          mono: ['"JetBrains Mono"', 'monospace'],
-          jp: ['"Noto Sans JP"', 'sans-serif']
-        }
-      }
-    }
-  }
-</script>
-```
-
-### Tipografi
-
-Semua font dari Google Fonts.
-
-| Peran | Font |
-| --- | --- |
-| Logo dan judul | Space Grotesk, 600–700, huruf kapital dengan `tracking-widest` untuk logo |
-| Isi | Inter, 400–500 |
-| IOC, hash, URL, Mode Teknis | JetBrains Mono |
-| Kanji | Noto Sans JP |
-
-### Unsur Jepang (sedikit saja)
-
-- **Logo**: tulisan `SHIDEN` dengan kanji `紫電` kecil berwarna ungu terang di sampingnya.
-- **Label hasil dengan kanji**: `安全 AMAN`, `注意 WASPADA`, `危険 BAHAYA`. Kanji kecil di atas atau di samping kata Indonesia.
-- **Watermark kanji**: `紫電` besar dan vertikal (`writing-mode: vertical-rl`) di sisi kanan hero, opacity 4–6%, tidak bisa diklik atau dipilih.
-- **Motif kilat**: garis tipis zig-zag ungu sebagai pemisah antar-bagian dan sebagai animasi loading.
-- **Pola seigaiha** (ombak Jepang) di latar belakang, opacity maksimal 3%, cukup terasa tanpa mengganggu.
-
-Hindari: karakter anime, bunga sakura berlebihan, torii, katana, font tiruan "gaya Jepang", dan teks Jepang panjang yang tidak dipahami pengguna.
-
-### Efek dan animasi
-
-- Tombol utama dan input yang sedang fokus diberi glow: `box-shadow: 0 0 24px rgba(168, 85, 247, 0.35)`.
-- Saat proses cek berjalan, tampilkan garis kilat ungu yang menyapu kartu dari kiri ke kanan, dengan teks "Menganalisis…".
-- Ketika hasil muncul, label status muncul dengan kilatan singkat (fade + scale, sekitar 300 ms).
-- Semua animasi dimatikan kalau pengguna mengaktifkan `prefers-reduced-motion`.
-
-### Tata letak
-
-- Satu kolom di tengah, lebar maksimal `max-w-2xl`, nyaman dibuka di HP.
-- **Header**: logo SHIDEN 紫電 di kiri, tagline kecil di bawahnya: *"Lihat wujud asli sebuah pesan sebelum kamu klik."*
-- **Kartu input**: tab Teks / Link / Screenshot / Email, area input, tombol utama "Periksa".
-- **Kartu hasil**: label status besar (ikon + kanji + teks, tidak mengandalkan warna saja), bar skor 0–100, daftar alasan, daftar saran tindakan.
-- **Mode Teknis**: panel yang bisa dibuka-tutup dengan font mono, berisi IOC, hasil mentah tiap pengecekan, dan rincian poin skor.
-- **Footer**: disclaimer singkat dan atribusi sumber data.
-
-### Larangan desain "AI slop"
-
-Tampilan Shiden harus terasa dirancang manusia dengan selera, bukan template generik hasil AI. Aturan di bawah ini **wajib**, bukan saran.
-
-Visual yang dilarang:
-
-- Gradient ungu-biru atau ungu-pink di latar, kartu, atau tombol. Ungu dipakai sebagai warna solid, bukan gradient.
-- Teks gradient (`bg-clip-text`) untuk judul atau logo.
-- Glassmorphism: `backdrop-blur`, kartu transparan berkabut, atau efek kaca.
-- Blob atau lingkaran blur warna-warni yang melayang di latar.
-- Glow di mana-mana. Glow hanya boleh di tombol utama dan input yang sedang fokus.
-- Bayangan tebal berlapis. Kartu dipisahkan dengan border `#2A2438`, bukan shadow.
-- Sudut membulat besar di semua elemen. Pakai satu ukuran radius saja: `rounded-md` (6 px) untuk kartu, tombol, dan input.
-- Emoji di antarmuka web, termasuk ✨🚀🔒🛡️. Ikon hanya dari satu set: Lucide, stroke 1.5, ukuran 16 atau 20 px.
-- Ikon sparkles atau bintang untuk menandai "AI".
-- Badge "Powered by AI", "AI-Driven", atau "Next-Gen".
-
-Struktur halaman yang dilarang:
-
-- Landing page dengan hero besar, tiga kartu fitur berikon, testimoni, dan bagian FAQ. Halaman utama Shiden adalah alatnya: form input langsung terlihat tanpa perlu scroll.
-- Statistik palsu seperti "10.000+ pesan diperiksa" atau "99% akurat".
-- Testimoni, logo partner, atau nama pengguna karangan.
-- Semua elemen diratakan ke tengah. Teks isi rata kiri; yang di tengah hanya logo dan label status.
-
-Teks yang dilarang:
-
-- Kata pemasaran kosong: "revolusioner", "canggih", "seamless", "unlock", "supercharge", "next-level", "didukung kecerdasan buatan mutakhir".
-- Kalimat pembuka generik seperti "Lindungi dirimu di era digital".
-- Teks placeholder atau lorem ipsum di versi yang di-commit.
-
-Teks ditulis dalam bahasa Indonesia sehari-hari yang pendek dan jelas. Contoh: "Tempel pesan yang mencurigakan", "Periksa", "Jangan klik link ini", "Blokir nomornya".
-
-Yang membuat tampilannya terasa dirancang:
-
-- Hierarki dibangun dari ukuran dan ketebalan huruf, bukan dari warna-warni.
-- Skala jarak konsisten: kelipatan 4 px (`p-4`, `gap-6`, `mt-8`), tidak ada angka acak.
-- Maksimal tiga ukuran teks di satu layar, selain logo.
-- Ungu dipakai hemat: satu tombol utama, tab aktif, dan aksen kecil. Sebagian besar layar tetap hitam dan abu-abu.
-- Data teknis ditampilkan rapi seperti alat SOC: font mono, tabel rata kiri, label kecil kapital (`text-xs uppercase tracking-wider`).
-- Setiap elemen harus punya fungsi. Kalau dihapus tanpa ada yang hilang, berarti memang tidak perlu ada.
-
-Pemeriksaan sebelum fase yang menyentuh tampilan dianggap selesai: ambil screenshot halaman di lebar 390 px (HP) dan 1280 px (laptop), lalu periksa satu per satu terhadap daftar larangan di atas. Semua pelanggaran diperbaiki dulu.
+Lihat [DESIGN.md](DESIGN.md).
 
 ## Tech stack
 
@@ -173,7 +46,7 @@ Pemeriksaan sebelum fase yang menyentuh tampilan dianggap selesai: ambil screens
 | --- | --- | --- |
 | Bahasa | Python 3.12 | `venv` |
 | Backend | FastAPI + Uvicorn | Dokumentasi API otomatis di `/docs` |
-| Frontend | Jinja2 + Tailwind CSS (CDN) + sedikit JavaScript | Tanpa build tool |
+| Frontend | Jinja2 + Tailwind CSS (CDN) + sedikit JavaScript | Tanpa build tool. Gaya pixel art: font Google Fonts (OFL), ikon Pixelarticons (MIT) |
 | AI | Gemini API (model Flash atau Flash-Lite) lewat SDK `google-genai` | Ada free tier; limit per model dilihat di AI Studio. Data di free tier dipakai Google untuk meningkatkan produknya ([pricing](https://ai.google.dev/pricing), [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)) |
 | Reputasi URL/hash | VirusTotal Public API v3 | 4 request/menit, 500/hari, non-komersial ([docs](https://docs.virustotal.com/docs/public-vs-premium-api)) |
 | Daftar situs berbahaya | Google Safe Browsing Lookup API v4 | Gratis, non-komersial, wajib atribusi "Advisory provided by Google" ([usage](https://developers.google.com/safe-browsing/v4/usage-limits)) |
@@ -242,7 +115,8 @@ shiden/
 │   │   ├── index.html       # form input dengan tab Teks / Link / Screenshot / Email
 │   │   └── result.html      # label, alasan, saran, Mode Teknis (bisa dibuka-tutup)
 │   └── static/
-│       └── app.js           # loading state, preview gambar, toggle Mode Teknis
+│       ├── app.js           # loading state, preview gambar, toggle Mode Teknis
+│       └── icons/           # SVG Pixelarticons yang dipakai + LICENSE (MIT)
 ├── tests/
 │   ├── samples/             # contoh pesan dan .eml buatan sendiri, tanpa data asli
 │   ├── test_extractor.py
@@ -340,7 +214,7 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 - [x] Buat repo **privat** `shiden` di GitHub dengan `.gitignore` Python yang memuat `.env` dan `venv/`
 - [x] Buat `venv`, install FastAPI dan Uvicorn, pastikan halaman `/` dan `/docs` terbuka
 - [x] Buat `.env.example` dan `config.py` yang membaca semua API key dan token
-- [x] Buat `base.html` dengan tema dasar (warna, font, Tailwind config) sesuai bagian Desain antarmuka
+- [x] Buat `base.html` dengan tema pixel art (warna, font pixel, Tailwind config, kelas `.px-box` / `.px-btn` / `.px-glow` / `.px-art`) sesuai [DESIGN.md](DESIGN.md), dan salin ikon Pixelarticons ke `static/icons/`
 - [x] Buat form input di `index.html` dengan tab Teks / Link / Screenshot / Email
 - [x] Tulis 10 sampel pesan di `tests/samples/`: 5 penipuan (APK undangan, kurir, hadiah, OTP, investasi) dan 5 pesan normal
 - [x] Buat `extractor.py` beserta `test_extractor.py`
@@ -368,8 +242,8 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 ### Fase 4: Skor, halaman hasil, dan Telegram
 
 - [ ] `scorer.py` dengan bobot dari tabel di atas
-- [ ] `result.html`: label (ikon + kanji + teks), bar skor, alasan, saran tindakan, Mode Teknis yang bisa dibuka-tutup, sesuai bagian Desain antarmuka
-- [ ] Animasi loading kilat ungu dan efek muncul label hasil, dengan dukungan `prefers-reduced-motion`
+- [ ] `result.html`: label (ikon pixel + kanji + teks), bar skor 20 blok, ringkasan AI dalam kotak dialog pixel, alasan, saran tindakan, Mode Teknis gaya terminal pixel yang bisa dibuka-tutup, sesuai [DESIGN.md](DESIGN.md)
+- [ ] Animasi loading bar blok pixel (`steps()`) dan efek muncul label hasil per frame, dengan dukungan `prefers-reduced-motion`
 - [ ] `email_parser.py` untuk input file .eml
 - [ ] `notifier.py` sesuai spesifikasi di atas, dijalankan lewat `BackgroundTasks`
 

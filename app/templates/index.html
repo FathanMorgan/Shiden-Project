@@ -1,54 +1,111 @@
 {% extends "base.html" %}
 
+{% block head %}
+  <script>
+    // Layar pembuka sekali per sesi. Diputuskan sebelum render supaya form tidak berkedip dulu.
+    try { if (!sessionStorage.getItem('shiden-intro')) document.documentElement.dataset.intro = ''; } catch (e) {}
+  </script>
+  <style>
+    html:not([data-intro]) #intro, html[data-intro] #app { display: none; }
+  </style>
+{% endblock %}
+
+{% block intro %}
+<div id="intro" class="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8 text-center">
+  <span class="px-icon px-art w-12 h-12 text-shiden-light" aria-hidden="true">{% include "zap.svg" %}</span>
+  <div>
+    <h1 class="font-display font-bold text-[64px] leading-none tracking-wider uppercase sm:text-[96px]">SHIDEN</h1>
+    <p class="mt-4 font-jp text-[32px] leading-8 text-shiden-light" lang="ja">紫電</p>
+  </div>
+  <p class="text-ink-muted">{{ t.tagline }}</p>
+  <div class="px-glow-hover mt-4">
+    <button type="button" id="play"
+            class="px-box px-btn w-48 border-shiden-light bg-shiden px-4 py-4 font-display text-base uppercase text-white focus:outline-none">
+      {{ t.play }}
+    </button>
+  </div>
+  <nav aria-label="{{ t.language }}" class="flex gap-4">
+    {% for code, label, name, flag in [
+      ("id", "ID", "Bahasa Indonesia", '<rect width="10" height="3" fill="#F87171"/><rect y="3" width="10" height="3" fill="#F4F4F5"/>'),
+      ("en", "ENG", "English", '<rect width="10" height="6" fill="#F4F4F5"/><rect x="4" width="2" height="6" fill="#F87171"/><rect y="2" width="10" height="2" fill="#F87171"/>')] %}
+    <a href="/?lang={{ code }}" lang="{{ code }}" {% if code == lang %}aria-current="true"{% endif %}
+       class="flex items-center gap-2 border-4 px-3 py-2 font-display text-base uppercase focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-shiden-light {{ 'border-shiden-light bg-shiden text-white' if code == lang else 'border-edge bg-panel text-ink-muted hover:text-ink' }}">
+      <svg class="px-art w-10 h-6" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true">{{ flag | safe }}</svg>
+      <span>{{ label }}</span><span class="sr-only"> {{ name }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+</div>
+{% endblock %}
+
+{% block header_action %}
+<!-- Wrapper tanpa kelas display supaya atribut hidden tidak kalah oleh kelas flex. JS memunculkannya. -->
+<div id="back-wrap" hidden>
+  <button type="button" id="back"
+          class="px-box px-btn flex items-center gap-2 border-edge bg-panel px-3 py-2 font-display text-base uppercase text-shiden-light focus:outline-none focus-visible:border-shiden-light">
+    <span class="px-icon px-art w-6 h-6" aria-hidden="true">{% include "arrow-left.svg" %}</span>
+    <span class="sr-only sm:not-sr-only">{{ t.back }}</span>
+  </button>
+</div>
+{% endblock %}
+
 {% block content %}
 <form action="/api/analyze" method="post" enctype="multipart/form-data"
-      class="bg-panel border border-edge rounded-md p-4 sm:p-6">
+      class="px-box border-edge bg-panel">
+  <h1 class="flex h-10 items-center bg-shiden px-4 font-display text-base uppercase text-white">{{ t.form_title }}</h1>
   <input type="hidden" name="kind" value="text" id="kind">
 
-  <div role="tablist" aria-label="Jenis input" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-    {% for key, label, icon in [("text", "Teks", "message-square-text"), ("link", "Link", "link"), ("image", "Screenshot", "image"), ("eml", "Email", "mail")] %}
-    <button type="button" role="tab" id="tab-{{ key }}" data-tab="{{ key }}"
-            aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}"
-            class="tab flex items-center justify-center gap-2 rounded-md border px-2 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-shiden-light">
-      <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-      <span class="truncate">{{ label }}</span>
-    </button>
-    {% endfor %}
+  <div class="p-4 sm:p-6">
+    <div role="tablist" aria-label="{{ t.input_type }}" class="flex gap-1 border-b-4 border-edge">
+      {% for key, icon in [("text", "message"), ("link", "link"), ("image", "image"), ("eml", "mail")] %}
+      <button type="button" role="tab" id="tab-{{ key }}" data-tab="{{ key }}"
+              aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}"
+              class="tab -mb-1 flex flex-1 sm:flex-none items-center justify-center gap-2 border-4 px-3 py-2 font-display text-base uppercase focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-shiden-light">
+        <span class="px-icon px-art w-6 h-6 shrink-0" aria-hidden="true">{% include icon ~ ".svg" %}</span>
+        <span class="sr-only sm:not-sr-only">{{ t["tab_" ~ key] }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="mt-6">
+      <section role="tabpanel" id="panel-text" aria-labelledby="tab-text" data-panel="text">
+        <label for="in-text" class="block font-display uppercase text-ink-muted">{{ t.text_label }}</label>
+        <textarea id="in-text" name="text" rows="6" required
+                  class="field mt-2 w-full rounded-none border-4 border-edge bg-void p-4 leading-relaxed text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
+                  placeholder="{{ t.text_placeholder }}"></textarea>
+      </section>
+
+      <section role="tabpanel" id="panel-link" aria-labelledby="tab-link" data-panel="link" hidden>
+        <label for="in-link" class="block font-display uppercase text-ink-muted">{{ t.link_label }}</label>
+        <input id="in-link" name="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" required
+               class="field mt-2 w-full rounded-none border-4 border-edge bg-void p-4 font-mono text-xl text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
+               placeholder="{{ t.link_placeholder }}">
+        <p class="mt-2 text-ink-muted">{{ t.link_hint }}</p>
+      </section>
+
+      {% for key, icon, accept, hint in [
+        ("image", "image", "image/png,image/jpeg", ""),
+        ("eml", "mail", ".eml,message/rfc822", t.eml_hint)] %}
+      <section role="tabpanel" id="panel-{{ key }}" aria-labelledby="tab-{{ key }}" data-panel="{{ key }}" hidden>
+        <p id="title-{{ key }}" class="font-display uppercase text-ink-muted">{{ t[key ~ "_title"] }}</p>
+        <label data-drop
+               class="field mt-2 flex cursor-pointer flex-col items-center gap-2 border-4 border-dashed border-edge bg-void p-8 focus-within:border-shiden-light text-center text-ink-muted hover:text-ink">
+          <span class="px-icon px-art w-12 h-12 text-shiden-light" aria-hidden="true">{% include icon ~ ".svg" %}</span>
+          <span>{{ t.drop }}</span>
+          <span data-filename class="font-mono text-xl text-ink break-all"></span>
+          <input id="in-{{ key }}" name="{{ key }}" type="file" accept="{{ accept }}" required aria-labelledby="title-{{ key }}" class="sr-only">
+        </label>
+        {% if hint %}<p class="mt-2 text-ink-muted">{{ hint }}</p>{% endif %}
+      </section>
+      {% endfor %}
+    </div>
+
+    <div class="px-glow-hover mt-6">
+      <button type="submit"
+              class="px-box px-btn w-full border-shiden-light bg-shiden px-4 py-4 font-display text-base uppercase text-white focus:outline-none">
+        {{ t.submit }}
+      </button>
+    </div>
   </div>
-
-  <div class="mt-6">
-    <section role="tabpanel" id="panel-text" aria-labelledby="tab-text" data-panel="text">
-      <label for="in-text" class="block text-xs uppercase tracking-wider text-ink-muted">Tempel pesan yang mencurigakan</label>
-      <textarea id="in-text" name="text" rows="6" required
-                class="field mt-2 w-full rounded-md border border-edge bg-void p-4 text-sm text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
-                placeholder="Contoh: Paket Anda tertahan, cek resi di …"></textarea>
-    </section>
-
-    <section role="tabpanel" id="panel-link" aria-labelledby="tab-link" data-panel="link" hidden>
-      <label for="in-link" class="block text-xs uppercase tracking-wider text-ink-muted">Tempel link yang mau dicek</label>
-      <input id="in-link" name="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" required
-             class="field mt-2 w-full rounded-md border border-edge bg-void p-4 font-mono text-sm text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
-             placeholder="contoh-link.xyz/hadiah">
-      <p class="mt-2 text-xs text-ink-muted">Link tidak akan dibuka. Shiden hanya mencocokkannya dengan daftar situs berbahaya.</p>
-    </section>
-
-    <section role="tabpanel" id="panel-image" aria-labelledby="tab-image" data-panel="image" hidden>
-      <label for="in-image" class="block text-xs uppercase tracking-wider text-ink-muted">Upload screenshot chat (PNG/JPG)</label>
-      <input id="in-image" name="image" type="file" accept="image/png,image/jpeg" required
-             class="field mt-2 w-full rounded-md border border-edge bg-void p-4 text-sm text-ink-muted file:mr-4 file:rounded-md file:border-0 file:bg-edge file:px-4 file:py-2 file:text-sm file:text-ink focus:border-shiden-light focus:outline-none">
-    </section>
-
-    <section role="tabpanel" id="panel-eml" aria-labelledby="tab-eml" data-panel="eml" hidden>
-      <label for="in-eml" class="block text-xs uppercase tracking-wider text-ink-muted">Upload file email (.eml)</label>
-      <input id="in-eml" name="eml" type="file" accept=".eml,message/rfc822" required
-             class="field mt-2 w-full rounded-md border border-edge bg-void p-4 text-sm text-ink-muted file:mr-4 file:rounded-md file:border-0 file:bg-edge file:px-4 file:py-2 file:text-sm file:text-ink focus:border-shiden-light focus:outline-none">
-      <p class="mt-2 text-xs text-ink-muted">Di Gmail: buka email, menu titik tiga, lalu "Download message".</p>
-    </section>
-  </div>
-
-  <button type="submit"
-          class="glow mt-6 w-full rounded-md bg-shiden px-4 py-4 text-sm font-medium text-white hover:bg-shiden/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shiden-light">
-    Periksa
-  </button>
 </form>
 {% endblock %}
