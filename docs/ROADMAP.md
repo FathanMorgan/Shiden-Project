@@ -230,6 +230,7 @@ shiden/
 │   │   ├── virustotal.py    # klien VirusTotal v3 + cache 1 jam
 │   │   ├── safebrowsing.py  # klien Google Safe Browsing Lookup v4
 │   │   ├── domain_age.py    # umur domain lewat WHOIS
+│   │   ├── reputation.py    # jalankan VirusTotal, Safe Browsing, WHOIS bersamaan
 │   │   ├── ai_analyzer.py   # panggil Gemini (teks + gambar), minta output JSON
 │   │   ├── scorer.py        # gabungkan semua sinyal jadi skor 0–100 + label
 │   │   ├── notifier.py      # kirim ringkasan + report.json ke Telegram, URL di-defang
@@ -336,7 +337,7 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 ### Fase 1: Fondasi
 
-- [ ] Buat repo **privat** `shiden` di GitHub dengan `.gitignore` Python yang memuat `.env` dan `venv/`
+- [x] Buat repo **privat** `shiden` di GitHub dengan `.gitignore` Python yang memuat `.env` dan `venv/`
 - [x] Buat `venv`, install FastAPI dan Uvicorn, pastikan halaman `/` dan `/docs` terbuka
 - [x] Buat `.env.example` dan `config.py` yang membaca semua API key dan token
 - [x] Buat `base.html` dengan tema dasar (warna, font, Tailwind config) sesuai bagian Desain antarmuka
@@ -348,10 +349,10 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 ### Fase 2: Cek reputasi
 
-- [ ] `virustotal.py`: klien VirusTotal v3, cache memori 1 jam, maksimal 3 URL per cek
-- [ ] `safebrowsing.py`: klien Google Safe Browsing Lookup v4
-- [ ] `domain_age.py`: umur domain lewat WHOIS
-- [ ] Jalankan ketiganya bersamaan dengan `asyncio.gather`
+- [x] `virustotal.py`: klien VirusTotal v3, cache memori 1 jam, maksimal 3 URL per cek
+- [x] `safebrowsing.py`: klien Google Safe Browsing Lookup v4
+- [x] `domain_age.py`: umur domain lewat WHOIS
+- [x] Jalankan ketiganya bersamaan dengan `asyncio.gather` (`reputation.py`)
 
 **Selesai jika:** 3 URL sampel mendapat hasil dari ketiga pengecekan.
 
