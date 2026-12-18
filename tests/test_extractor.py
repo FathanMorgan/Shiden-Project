@@ -51,3 +51,36 @@ def test_no_false_positives(text):
 
 def test_bare_ip():
     assert extract("server di 198.51.100.7.")["ips"] == ["198.51.100.7"]
+
+
+# Browser (parser URL WHATWG) membaca semua bentuk host ini sebagai alamat IP.
+@pytest.mark.parametrize(
+    "text, url, ip",
+    [
+        ("klaim http://3627734734/klaim", "http://216.58.214.206/klaim", "216.58.214.206"),  # desimal
+        ("klaim http://0xC0A80101/login", "http://192.168.1.1/login", "192.168.1.1"),  # hex
+        ("klaim http://0300.0250.01.01/a", "http://192.168.1.1/a", "192.168.1.1"),  # oktal
+        ("klaim http://192.168.0x1.1/a", "http://192.168.1.1/a", "192.168.1.1"),  # campuran
+        ("klaim http://192.168.257/a", "http://192.168.1.1/a", "192.168.1.1"),  # bentuk pendek
+        ("klaim http://1.2.3.4./a", "http://1.2.3.4/a", "1.2.3.4"),  # titik di akhir
+        ("klaim http://[2001:DB8::1]/a", "http://[2001:db8::1]/a", "2001:db8::1"),  # IPv6
+        ("klaim http://u@0xC0A80101:8080/a?b=1", "http://u@192.168.1.1:8080/a?b=1", "192.168.1.1"),
+    ],
+)
+def test_ip_host_forms_normalized(text, url, ip):
+    r = extract(text)
+    assert r["urls"] == [url]
+    assert r["ips"] == [ip]
+    assert r["domains"] == []
+
+
+def test_trailing_dot_domain():
+    r = extract("buka http://evil.xyz./a")
+    assert r["urls"] == ["http://evil.xyz./a"]
+    assert r["domains"] == ["evil.xyz"]
+
+
+@pytest.mark.parametrize("host", ["08.1.1.1", "256.1.1.1", "1.2.3.4.5", "0x1g", "1.2.3.4..", "1_000"])
+def test_invalid_ip_hosts_dropped(host):
+    # Browser juga menolak host ini, jadi tidak ada link yang bisa dibuka.
+    assert extract(f"http://{host}/a")["urls"] == []

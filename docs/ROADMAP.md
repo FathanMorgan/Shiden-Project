@@ -173,6 +173,7 @@ Di prompt, pesan pengguna dibungkus sebagai data (misalnya di antara tag `<pesan
 | VirusTotal: 1–2 engine menandai malicious | +15 |
 | AI menilai risiko tinggi / sedang | +30 / +15 |
 | Ada link atau lampiran `.apk` | +20 |
+| Link atau alamat memakai IP mentah (termasuk bentuk desimal, hex, oktal, IPv6), bukan nama domain | +20 |
 | Umur domain di bawah 30 hari | +15 |
 | Email gagal SPF, DKIM, atau DMARC | +10 |
 
@@ -241,7 +242,7 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 ### Fase 4: Skor, halaman hasil, dan Telegram
 
-- [ ] `scorer.py` dengan bobot dari tabel di atas
+- [x] `scorer.py` dengan bobot dari tabel di atas
 - [ ] `result.html`: label (ikon pixel + kanji + teks), bar skor 20 blok, ringkasan AI dalam kotak dialog pixel, alasan, saran tindakan, Mode Teknis gaya terminal pixel yang bisa dibuka-tutup, sesuai [DESIGN.md](DESIGN.md)
 - [ ] Animasi loading bar blok pixel (`steps()`) dan efek muncul label hasil per frame, dengan dukungan `prefers-reduced-motion`
 - [ ] `email_parser.py` untuk input file .eml
