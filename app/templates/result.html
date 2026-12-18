@@ -51,7 +51,9 @@
     </div>
 
     <div class="px-box border-shiden-light bg-void p-4">
-      {% if ai.error %}
+      {% if ai.skipped %}
+        <p>{{ t.ai_skipped }}</p>
+      {% elif ai.error %}
         <p>{{ t.ai_unavailable }}</p>
       {% else %}
         <p class="font-display text-base uppercase text-shiden-light">{{ t.scam_type }}: {{ ai.scam_type }}</p>
@@ -87,6 +89,24 @@
         <li class="break-all">{{ t.impersonation_line.format(brand=h.brand, registered=h.registered | defang) }}</li>
         {% endfor %}
       </ul>
+    </div>
+    {% endif %}
+
+    {% if rep.crtsh %}
+    {% set crt = rep.crtsh %}
+    <div>
+      <h2 class="font-display text-base uppercase text-ink-muted">{{ t.subdomain_title }}</h2>
+      {% if crt.error %}
+      <p class="mt-2">{{ crt.error }}</p>
+      {% else %}
+      <p class="mt-2 text-ink-muted">{{ t.subdomain_found.format(n=crt.total) }}{% if crt.total > crt.names | length %} · {{ t.subdomain_more.format(n=crt.total) }}{% endif %}</p>
+      {% set flagged = {} %}{% for f in crt.flagged %}{% set _ = flagged.update({f.host: f.brand}) %}{% endfor %}
+      <ul class="mt-2 space-y-2 font-mono text-xl leading-6">
+        {% for n in crt.names %}
+        <li class="break-all">{{ n.name | defang }} · {{ n.first_seen }}{% if n.name in flagged %} · <span class="text-shiden-light">{{ t.brand_flag.format(brand=flagged[n.name]) }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
     </div>
     {% endif %}
 
@@ -172,6 +192,7 @@
       ("SAFE BROWSING", gsb),
       ("WHOIS", rep.domain_age),
       ("BRAND", r.impersonation or []),
+    ] + ([("CRT.SH", rep.crtsh)] if rep.crtsh else []) + [
       ("AI", ai),
     ] + ([("EMAIL", {"from": r.email["from"], "reply_to": r.email.reply_to, "subject": r.email.subject, "auth": r.email.auth})] if r.email else []) %}
     {% for name, raw in checks %}
@@ -188,10 +209,12 @@
           {% if raw.error %}{{ raw.error }}{% elif raw.matches %}{% for u, types in raw.matches.items() %}{{ u | defang | mid }}: {{ types | join(", ") }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% elif r.iocs.urls %}{{ t.no_match }}{% else %}-{% endif %}
         {% elif name == "WHOIS" %}
           {% for d in raw %}{{ d.domain | defang }}: {% if d.age_days is defined %}{{ d.age_days }} {{ t.days }} ({{ d.created }}){% else %}{{ d.error }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
+        {% elif name == "CRT.SH" %}
+          {% if raw.error %}{{ raw.error }}{% else %}{{ t.subdomain_found.format(n=raw.total) }}{% endif %}
         {% elif name == "BRAND" %}
           {% for h in raw %}{{ h.host | defang | mid }}: {{ h.brand }}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
         {% elif name == "AI" %}
-          {% if raw.error %}{{ t.ai_unavailable }} {{ raw.error }}{% else %}{{ raw.risk_level }} · {{ raw.scam_type }}{% endif %}
+          {% if raw.skipped %}{{ t.ai_skipped }}{% elif raw.error %}{{ t.ai_unavailable }} {{ raw.error }}{% else %}{{ raw.risk_level }} · {{ raw.scam_type }}{% endif %}
         {% else %}
           {% for m, v in raw.auth.items() %}{{ m }}={{ v }} {% else %}{{ t.none }}{% endfor %}{% if r.email.reply_to_mismatch %}<br>{{ t.reply_to_mismatch }}{% endif %}
         {% endif %}

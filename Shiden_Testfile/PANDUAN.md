@@ -13,6 +13,7 @@ Jangan buka link di folder ini di browser. Cukup tempel ke Shiden.
 | `3_screenshot/` | 3 gambar chat: 2 penipuan, 1 normal | Tab **Screenshot** |
 | `4_email/` | 3 file `.eml`: 2 phishing, 1 normal | Tab **Email** |
 | `5_ip/` | `daftar_ip.txt`, `campuran_ip.txt` (aman + berbahaya), dan 3 pesan berisi IP | Tab **IP** dan cek reputasi IP + GeoIP |
+| `6_subdomain/` | `daftar_domain.txt` dan 3 pesan berisi link bersubdomain | Tab **Subdomain**, deteksi brand di subdomain, reputasi host |
 
 ## Yang bisa diuji sekarang (Fase 2)
 
@@ -159,3 +160,29 @@ Pesan uji:
 Kota belum ditampilkan, karena VirusTotal hanya memberi negara, ASN, dan pemilik jaringan.
 
 Catat setiap hasil yang meleset dari tabel ini. Itu bahan untuk menyetel bobot skor dan untuk cerita "satu kasus yang hasilnya salah lalu diperbaiki" di roadmap.
+
+## 5. Cek subdomain
+
+Domain `klikbca.com`, `tokopedia.com`, `docs.google.com`, dan `m.klikbca.com` di folder ini adalah domain resmi yang asli. Domain itu hanya dipakai sebagai contoh subdomain resmi. Domain lain (`verifikasi-akun.xyz`, `bca-promo-hadiah.xyz`) karangan, dan tidak boleh dibuka.
+
+### Deteksi brand di subdomain (tab Teks atau Link)
+
+Deteksi brand tidak butuh API key. Reputasi host butuh `VT_API_KEY` dan memakai sisa kuota per cek setelah link dan IP.
+
+| File | Yang diharapkan |
+| --- | --- |
+| `01_penipuan_brand_subdomain.txt` | Bagian **Nama brand di subdomain**: "Nama BCA dipakai di subdomain verifikasi-akun[.]xyz, yang bukan domain resmi BCA". Sinyal +25. Bagian **Reputasi host** berisi `login.bca.co.id.verifikasi-akun.xyz` (biasanya "tidak ditemukan" di VirusTotal, karena domainnya karangan) |
+| `02_normal_subdomain_resmi.txt` | Tidak ada peringatan brand. `docs.google.com` dan `m.klikbca.com` adalah subdomain domain resmi. Reputasi host untuk keduanya seharusnya 0 malicious |
+| `03_brand_di_domain_induk.txt` | Tidak ada peringatan brand, karena "bca" ada di domain induk, bukan di subdomain. Kasus ini memang di luar cakupan fitur. Tidak ada cek reputasi host, karena link tidak punya subdomain |
+
+### Tab Subdomain (`daftar_domain.txt`)
+
+Tab ini tidak memakai AI. Daftar diambil dari log sertifikat crt.sh, ditambah WHOIS dan VirusTotal untuk domain induk (1 request). crt.sh kadang lambat (sampai 20 detik) atau sibuk. Kalau muncul "crt.sh tidak bisa dihubungi, coba lagi nanti", tunggu sebentar lalu ulangi.
+
+| Kelompok | Hasil yang diharapkan |
+| --- | --- |
+| A. Domain resmi | Daftar subdomain, terbaru di atas, beserta tanggal sertifikat pertama. Domain besar bisa punya ratusan subdomain: yang tampil 100 terbaru, dan total ditulis di atas daftar. Tidak ada tanda "memakai nama ..." karena domainnya resmi |
+| B. Bentuk lain | Semua terbaca sebagai `klikbca.com`. Cek kedua dalam 1 jam diambil dari cache |
+| C. Ditolak | Error "Tidak ada domain yang valid", tanpa request ke crt.sh |
+
+Jumlah subdomain berubah setiap ada sertifikat baru, jadi angka tidak dicatat di sini.

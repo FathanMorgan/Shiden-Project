@@ -22,7 +22,7 @@ API = "https://api.telegram.org/bot{token}/{method}"
 MAX_LEN = 4096
 KANJI = {"Aman": "安全", "Waspada": "注意", "Bahaya": "危険"}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
-KINDS = {"text": "teks", "link": "link", "ip": "IP", "image": "screenshot", "eml": "email"}
+KINDS = {"text": "teks", "link": "link", "ip": "IP", "subdomain": "subdomain", "image": "screenshot", "eml": "email"}
 
 
 def defang(value: str) -> str:
@@ -91,7 +91,10 @@ def format_message(r: dict) -> str:
         lines.append("- tidak ada")
 
     ai = r["ai"]
-    lines += ["", f"AI: tidak tersedia ({ai['error']})" if "error" in ai else f"AI: {ai['scam_type']}. {' '.join(ai['reasons'][:1])}"]
+    if ai.get("skipped"):
+        lines += ["", "AI: tidak dipakai (tab Subdomain)"]
+    else:
+        lines += ["", f"AI: tidak tersedia ({ai['error']})" if "error" in ai else f"AI: {ai['scam_type']}. {' '.join(ai['reasons'][:1])}"]
     inp = r["input"]
     if inp.get("text"):
         excerpt = inp["text"][:120] + ("…" if len(inp["text"]) > 120 else "")

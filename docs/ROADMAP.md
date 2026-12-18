@@ -284,7 +284,7 @@ Dikerjakan atas permintaan user sebelum deploy Fase 6. Desain: [superpowers/spec
 
 - [x] Deteksi nama brand (bank, e-wallet, marketplace, kurir, layanan global) di subdomain domain lain (`brand_check.py`), sinyal +25
 - [x] Reputasi host subdomain lewat VirusTotal `GET /api/v3/domains/{host}`, memakai sisa kuota setelah URL dan IP
-- [ ] Tab **Subdomain**: daftar subdomain dari log sertifikat crt.sh, ditambah WHOIS dan VirusTotal domain induk, tanpa AI
+- [x] Tab **Subdomain**: daftar subdomain dari log sertifikat crt.sh, ditambah WHOIS dan VirusTotal domain induk, tanpa AI
 
 ## Keamanan dan privasi
 

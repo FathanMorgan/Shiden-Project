@@ -128,3 +128,14 @@ def test_send_failure_never_raises(creds, caplog):
 def test_send_skipped_without_token(monkeypatch):
     monkeypatch.setattr(settings, "telegram_bot_token", SecretStr(""))
     assert asyncio.run(notifier.send(RESULT)) is False
+
+
+def test_message_subdomain_tab_ai_skipped():
+    r = {
+        **RESULT,
+        "input": {"kind": "subdomain", "text": "akun-aman.xyz"},
+        "iocs": {"urls": [], "domains": ["akun-aman.xyz"], "ips": []},
+        "ai": {"skipped": True},
+    }
+    msg = notifier.format_message(r)
+    assert "Input: subdomain" in msg and "AI: tidak dipakai (tab Subdomain)" in msg

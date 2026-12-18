@@ -1,4 +1,4 @@
-"""POST /api/analyze: teks, link, screenshot, atau .eml -> halaman hasil.
+"""POST /api/analyze: teks, link, IP, subdomain, screenshot, atau .eml -> halaman hasil.
 
 Urutan sesuai docs/ROADMAP.md bagian "Alur kerja". Notifikasi Telegram dikirim lewat BackgroundTasks
 setelah halaman hasil terkirim, jadi pengguna tidak ikut menunggu.
@@ -15,7 +15,7 @@ from slowapi.util import get_remote_address
 
 from app.i18n import STRINGS, pick_lang
 from app.routers.pages import templates
-from app.services import ai_analyzer, brand_check, email_parser, notifier, reputation
+from app.services import ai_analyzer, brand_check, email_parser, notifier, reputation, subdomains
 from app.services.extractor import extract
 from app.services.redactor import redact, redact_deep
 from app.services.scorer import score
@@ -59,6 +59,7 @@ async def analyze(
     text: str = Form(""),
     url: str = Form(""),
     ip: str = Form(""),
+    domain: str = Form(""),
     image: UploadFile | None = File(None),
     eml: UploadFile | None = File(None),
 ):
@@ -97,10 +98,19 @@ async def analyze(
         content = email.pop("text")  # isi email tidak ikut report.json, cukup metadata dan nama file
         iocs = extract(content)
         ai, rep = await asyncio.gather(ai_analyzer.analyze(redact(content), lang=lang), reputation.check_all(iocs))
+    elif kind == "subdomain":
+        target = subdomains.normalize(domain)
+        if not target:
+            raise HTTPException(400, STRINGS[lang]["subdomain_none"])
+        inp["text"] = target
+        iocs = {"urls": [], "domains": [target], "ips": []}
+        # Tidak ada pesan untuk dinilai, jadi Gemini tidak dipanggil.
+        ai, rep = {"skipped": True}, await reputation.check_subdomains(target)
     else:
         raise HTTPException(400, "Jenis input tidak dikenal")
 
-    impersonation = brand_check.impersonations(iocs["domains"])
+    # Di tab Subdomain, brand dicek di seluruh daftar crt.sh, bukan hanya domain yang diketik.
+    impersonation = rep["crtsh"].get("flagged", []) if kind == "subdomain" else brand_check.impersonations(iocs["domains"])
     result = {
         "time": datetime.now().astimezone().isoformat(timespec="seconds"),
         "input": inp,

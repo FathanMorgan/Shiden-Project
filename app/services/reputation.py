@@ -2,7 +2,7 @@
 
 import asyncio
 
-from app.services import brand_check, domain_age, safebrowsing, virustotal
+from app.services import brand_check, domain_age, safebrowsing, subdomains, virustotal
 
 MAX_URLS = 3
 
@@ -22,6 +22,16 @@ async def check_all(iocs: dict[str, list[str]]) -> dict:
         domain_age.check_domains(iocs["domains"]),
     )
     return {"virustotal": vt, "virustotal_ip": vt_ip, "virustotal_domain": vt_host, "safebrowsing": gsb, "domain_age": age}
+
+
+async def check_subdomains(domain: str) -> dict:
+    """Tab Subdomain: daftar crt.sh, VirusTotal dan WHOIS untuk domain induk. Bentuknya sama dengan check_all + "crtsh"."""
+    crt, vt_host, age = await asyncio.gather(
+        subdomains.lookup(domain),
+        virustotal.check_domains([domain], limit=1),
+        domain_age.check_domains([domain]),
+    )
+    return {"virustotal": [], "virustotal_ip": [], "virustotal_domain": vt_host, "safebrowsing": {}, "domain_age": age, "crtsh": crt}
 
 
 if __name__ == "__main__":

@@ -1,0 +1,15 @@
+# Tempel satu baris ke tab Subdomain. Jangan buka domain ini di browser.
+
+# A. Domain resmi: daftar subdomain dari crt.sh
+klikbca.com
+tokopedia.com
+
+# B. Bentuk lain yang tetap terbaca sebagai klikbca.com
+https://m.klikbca.com/login
+*.klikbca.com
+KLIKBCA.COM.
+
+# C. Ditolak (error "Tidak ada domain yang valid")
+8.8.8.8
+klikbca%.com
+a_b.com

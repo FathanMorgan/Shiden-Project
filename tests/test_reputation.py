@@ -284,3 +284,29 @@ def test_check_all_three_urls_no_host_quota(monkeypatch):
     iocs = {"urls": ["http://a.x.com/1", "http://b.x.com", "http://c.x.com"], "domains": ["a.x.com"], "ips": ["8.8.8.8"]}
     asyncio.run(reputation.check_all(iocs))
     assert calls["ips"][1] == 1 and calls["domains"][1] == 0
+
+
+def test_check_subdomains_runs_three_checks(monkeypatch):
+    from app.services import subdomains
+
+    calls = {}
+
+    async def crt(domain):
+        calls["crt"] = domain
+        return {"domain": domain, "total": 0, "names": [], "flagged": []}
+
+    async def vt_domains(hosts, limit):
+        calls["vt"] = (hosts, limit)
+        return [{"domain": hosts[0]}]
+
+    async def age(domains):
+        calls["age"] = domains
+        return []
+
+    monkeypatch.setattr(subdomains, "lookup", crt)
+    monkeypatch.setattr(virustotal, "check_domains", vt_domains)
+    monkeypatch.setattr(domain_age, "check_domains", age)
+    res = asyncio.run(reputation.check_subdomains("akun-aman.xyz"))
+    assert calls == {"crt": "akun-aman.xyz", "vt": (["akun-aman.xyz"], 1), "age": ["akun-aman.xyz"]}
+    assert res["crtsh"]["total"] == 0 and res["virustotal_domain"] == [{"domain": "akun-aman.xyz"}]
+    assert res["virustotal"] == [] and res["virustotal_ip"] == [] and res["safebrowsing"] == {}
