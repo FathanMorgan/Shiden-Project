@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     gsb_api_key: SecretStr = SecretStr("")
     telegram_bot_token: SecretStr = SecretStr("")
     telegram_chat_id: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
 
 
 settings = Settings()

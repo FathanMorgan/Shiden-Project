@@ -233,10 +233,10 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 ### Fase 3: Analisis AI
 
-- [ ] `prompts/scam_analysis.txt`: pesan pengguna dibungkus sebagai data, output wajib JSON sesuai skema `AIResult`
-- [ ] `ai_analyzer.py`: panggil Gemini lewat `google-genai`, menerima teks dan gambar
-- [ ] Validasi output AI dengan Pydantic di `schemas.py`
-- [ ] URL yang terbaca dari screenshot ikut dikirim ke pengecekan reputasi
+- [x] `prompts/scam_analysis.txt`: pesan pengguna dibungkus sebagai data, output wajib JSON sesuai skema `AIResult`
+- [x] `ai_analyzer.py`: panggil Gemini lewat `google-genai`, menerima teks dan gambar
+- [x] Validasi output AI dengan Pydantic di `schemas.py`
+- [x] URL yang terbaca dari screenshot ikut dikirim ke pengecekan reputasi
 
 **Selesai jika:** 8 dari 10 sampel uji dinilai benar oleh AI.
 
