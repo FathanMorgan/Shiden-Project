@@ -85,7 +85,8 @@
     <div>
       <h2 class="font-display text-base uppercase text-ink-muted">{{ t.impersonation_title }}</h2>
       <ul class="mt-2 space-y-2 leading-relaxed">
-        {% for h in r.impersonation %}
+        {% set shown = [] %}
+        {% for h in r.impersonation if (h.brand, h.registered) not in shown %}{% set _ = shown.append((h.brand, h.registered)) %}
         <li class="break-all">{{ t.impersonation_line.format(brand=h.brand, registered=h.registered | defang) }}</li>
         {% endfor %}
       </ul>

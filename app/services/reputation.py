@@ -17,7 +17,8 @@ async def check_all(iocs: dict[str, list[str]]) -> dict:
     vt, vt_ip, vt_host, gsb, age = await asyncio.gather(
         virustotal.check_urls(urls),
         virustotal.check_ips(iocs["ips"], limit=ip_slots),
-        virustotal.check_domains(hosts, limit=ip_slots - n_ip),
+        # 3 URL menghabiskan jatah host walaupun tidak ada IP (spec: host hanya untuk sisa setelah link).
+        virustotal.check_domains(hosts, limit=0 if len(urls) >= MAX_URLS else ip_slots - n_ip),
         safebrowsing.check_urls(urls),
         domain_age.check_domains(iocs["domains"]),
     )

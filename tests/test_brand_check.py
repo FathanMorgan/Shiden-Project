@@ -36,3 +36,7 @@ def test_subdomain_helper():
     assert subdomain("a.b.akun-aman.xyz") == "a.b"
     assert subdomain("akun-aman.xyz") == ""
     assert subdomain("WWW.Akun-Aman.xyz.") == "www"
+
+
+def test_outlook_webmail_of_other_org_not_flagged():
+    assert impersonations(["outlook.ui.ac.id"]) == []

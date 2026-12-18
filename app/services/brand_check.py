@@ -9,7 +9,8 @@ import tldextract
 
 _tld = tldextract.TLDExtract(suffix_list_urls=())
 
-# Nama tampilan -> token di subdomain dan domain induk resmi. Token yang terlalu umum (misalnya "pos") tidak dipakai.
+# Nama tampilan -> token di subdomain dan domain induk resmi. Token yang terlalu umum tidak dipakai:
+# "pos", "wa", "fb", dan "outlook" (webmail Outlook milik kampus atau kantor sering bernama outlook.<domain>).
 BRANDS: dict[str, dict] = {
     "BCA": {"tokens": ("bca", "klikbca"), "domains": ("bca.co.id", "klikbca.com", "bcasyariah.co.id")},
     "BRI": {"tokens": ("bri", "brimo"), "domains": ("bri.co.id",)},
@@ -37,7 +38,7 @@ BRANDS: dict[str, dict] = {
     "Apple": {"tokens": ("apple", "appleid"), "domains": ("apple.com",)},
     "iCloud": {"tokens": ("icloud",), "domains": ("icloud.com", "apple.com")},
     "Microsoft": {
-        "tokens": ("microsoft", "outlook", "office365", "onedrive"),
+        "tokens": ("microsoft", "office365", "onedrive"),
         "domains": ("microsoft.com", "live.com", "outlook.com", "office.com", "microsoftonline.com", "office365.com", "sharepoint.com"),
     },
     "Google": {

@@ -69,7 +69,9 @@ def _names(rows: list, domain: str) -> dict[str, str]:
     """{nama: tanggal sertifikat pertama}, hanya nama di bawah domain ini."""
     first: dict[str, str] = {}
     for row in rows:
-        seen = str(row.get("not_before", ""))[:10]
+        if not isinstance(row, dict):
+            continue
+        seen = str(row.get("not_before") or "")[:10]
         for name in str(row.get("name_value", "")).lower().split("\n"):
             name = name.strip().removeprefix("*.")
             if name == domain or name.endswith("." + domain):

@@ -310,3 +310,10 @@ def test_check_subdomains_runs_three_checks(monkeypatch):
     assert calls == {"crt": "akun-aman.xyz", "vt": (["akun-aman.xyz"], 1), "age": ["akun-aman.xyz"]}
     assert res["crtsh"]["total"] == 0 and res["virustotal_domain"] == [{"domain": "akun-aman.xyz"}]
     assert res["virustotal"] == [] and res["virustotal_ip"] == [] and res["safebrowsing"] == {}
+
+
+def test_check_all_three_urls_no_ip_no_host(monkeypatch):
+    calls = _patch_all(monkeypatch)
+    iocs = {"urls": ["http://a.x.com/1", "http://b.x.com", "http://c.x.com"], "domains": ["a.x.com"], "ips": []}
+    asyncio.run(reputation.check_all(iocs))
+    assert calls["domains"][1] == 0  # spec: 3 URL tidak menyisakan kuota untuk host

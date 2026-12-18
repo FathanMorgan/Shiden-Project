@@ -106,3 +106,9 @@ def test_lookup_too_big(monkeypatch):
     monkeypatch.setattr(subdomains, "MAX_BYTES", 10)
     r = asyncio.run(subdomains.lookup("akun-aman.xyz", mock_client(lambda req: httpx.Response(200, json=CRT))))
     assert r == {"domain": "akun-aman.xyz", "error": "Terlalu banyak data dari crt.sh"}
+
+
+def test_lookup_skips_odd_rows():
+    rows = ["bukan dict", None, {"name_value": "a.akun-aman.xyz", "not_before": None}, {"name_value": "b.akun-aman.xyz", "not_before": "2026-01-01T00:00:00"}]
+    r = asyncio.run(subdomains.lookup("akun-aman.xyz", mock_client(lambda req: httpx.Response(200, json=rows))))
+    assert r["names"] == [{"name": "b.akun-aman.xyz", "first_seen": "2026-01-01"}, {"name": "a.akun-aman.xyz", "first_seen": ""}]

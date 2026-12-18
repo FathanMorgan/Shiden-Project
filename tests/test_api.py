@@ -276,3 +276,14 @@ def test_subdomain_tab_more_than_100(mocked, monkeypatch):
     monkeypatch.setattr(reputation, "check_subdomains", fake)
     r = client.post("/api/analyze", data={"kind": "subdomain", "domain": "akun-aman.xyz"})
     assert "menampilkan 100 terbaru dari 340" in r.text
+
+
+def test_subdomain_tab_one_line_per_brand_and_domain(mocked, monkeypatch):
+    async def fake(domain):
+        flagged = [{"host": f"{p}.bca.akun-aman.xyz", "brand": "BCA", "registered": "akun-aman.xyz"} for p in ("login", "m", "ib")]
+        names = [{"name": f["host"], "first_seen": "2026-12-01"} for f in flagged]
+        return {**CLEAN, "virustotal_domain": [], "crtsh": {"domain": domain, "total": 3, "names": names, "flagged": flagged}}
+
+    monkeypatch.setattr(reputation, "check_subdomains", fake)
+    r = client.post("/api/analyze", data={"kind": "subdomain", "domain": "akun-aman.xyz"})
+    assert r.text.count("Nama BCA dipakai di subdomain akun-aman[.]xyz") == 1
