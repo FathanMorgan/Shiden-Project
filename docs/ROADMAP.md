@@ -252,10 +252,10 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 ### Fase 5: Rapikan dan push ke GitHub
 
-- [ ] Lengkapi `test_scorer.py`, `test_notifier.py`, dan `test_api.py` (semua API luar dan Telegram di-mock)
-- [ ] GitHub Actions yang menjalankan `pytest` di setiap push
-- [ ] README versi awal: deskripsi, cara menjalankan lokal di Windows, alur kerja
-- [ ] Push ke repo privat
+- [x] Lengkapi `test_scorer.py`, `test_notifier.py`, dan `test_api.py` (semua API luar dan Telegram di-mock)
+- [x] GitHub Actions yang menjalankan `pytest` di setiap push
+- [x] README versi awal: deskripsi, cara menjalankan lokal di Windows, alur kerja
+- [x] Push ke repo privat
 
 **Selesai jika:** `pytest` lulus di GitHub Actions dan tidak ada API key atau token yang ter-commit.
 

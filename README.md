@@ -1,8 +1,10 @@
 # SHIDEN 紫電
 
+[![tests](https://github.com/FathanMorgan/Shiden-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/FathanMorgan/Shiden-Project/actions/workflows/tests.yml)
+
 Tempel pesan, link, screenshot chat, atau email yang mencurigakan, lalu dapatkan label **Aman / Waspada / Bahaya** dengan penjelasan bahasa sehari-hari.
 
-> **Status: Fase 4 dari 6 selesai.** Alur penuh sudah jalan di lokal untuk keempat jenis input. Belum di-deploy dan belum ada redaksi data pribadi (Fase 6). Rencana lengkap ada di [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status: Fase 5 dari 6 selesai.** Alur penuh sudah jalan di lokal untuk keempat jenis input, dan `pytest` dijalankan GitHub Actions di setiap push. Belum di-deploy dan belum ada redaksi data pribadi (Fase 6). Rencana lengkap ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Fitur
 
@@ -125,7 +127,7 @@ python -m app.services.ai_analyzer --image Shiden_Testfile\3_screenshot\01_penip
 pytest
 ```
 
-Semua API luar (Gemini, VirusTotal, Safe Browsing, WHOIS, Telegram) di-mock, jadi test tidak butuh API key atau internet.
+Semua API luar (Gemini, VirusTotal, Safe Browsing, WHOIS, Telegram) di-mock, jadi test tidak butuh API key atau internet. Test yang sama dijalankan GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) di setiap push.
 
 ## Keamanan
 

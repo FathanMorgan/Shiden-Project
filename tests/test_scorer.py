@@ -65,3 +65,25 @@ def test_apk_attachment_and_label_bounds():
     vt3 = {**CLEAN, "virustotal": [{"malicious": 3}]}
     assert score(NO_IOC, vt3, ai_risk="sedang")["label"] == "Waspada"  # 50
     assert score(NO_IOC, vt3, ai_risk="tinggi")["label"] == "Bahaya"  # 65
+
+
+@pytest.mark.parametrize(
+    "rep, kw, signal, pts",
+    [
+        ({"safebrowsing": {"matches": {"https://a.xyz/": ["SOCIAL_ENGINEERING"]}}}, {}, "URL ada di daftar Google Safe Browsing", 40),
+        ({}, {"ai_risk": "sedang"}, "AI menilai risiko sedang", 15),
+        ({}, {"ai_risk": "rendah"}, None, 0),
+        ({"domain_age": [{"domain": "a.xyz", "age_days": 29}]}, {}, "Umur domain di bawah 30 hari", 15),
+        ({"domain_age": [{"domain": "a.xyz", "age_days": 30}]}, {}, None, 0),
+        ({}, {"email_auth_failed": True}, "Email gagal SPF, DKIM, atau DMARC", 10),
+    ],
+)
+def test_each_signal_alone(rep, kw, signal, pts):
+    assert points(score(NO_IOC, {**CLEAN, **rep}, **kw)) == ({signal: pts} if signal else {})
+
+
+def test_label_edges():
+    sb = {**CLEAN, "safebrowsing": {"matches": {"https://a.xyz/": ["MALWARE"]}}}
+    young = {**sb, "domain_age": [{"domain": "a.xyz", "age_days": 1}]}
+    assert score(NO_IOC, young)["label"] == "Waspada"  # 55
+    assert score(NO_IOC, sb, attachments=["a.apk"])["label"] == "Bahaya"  # 60
