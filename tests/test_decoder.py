@@ -76,3 +76,12 @@ def test_hex_per_byte():
 def test_plus_becomes_space_outside_links():
     assert decode("halo+dunia%21")["text"] == "halo dunia!"
     assert decode("https%3A%2F%2Fa.xyz%2F%3Fq%3Da+b")["text"] == "https://a.xyz/?q=a+b"  # di link, + bisa tanda plus asli
+
+
+def test_spaced_digits_not_hex():
+    for s in ("2024 2025", "0812 3456 7890", "20:24:20:25"):
+        assert decode(s)["steps"] == [], s
+
+
+def test_digit_only_hex_with_marker_still_works():
+    assert decode("0x31 0x32 0x33 0x34") == {"steps": ["Hex"], "text": "1234"}

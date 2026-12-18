@@ -31,7 +31,7 @@ Alasan: link phishing dan pesan penipuan kadang menyembunyikan alamat tujuan dal
 - **Service baru `app/services/decoder.py`**, hanya parsing string tanpa jaringan. `decode(text) -> {"steps": [...], "text": ...}`.
   - Urutan coba tiap lapis: URL encoding (ada `%XX`; `+` jadi spasi kecuali teksnya link `http`), lalu hex (hanya karakter hex, panjang genap, boleh dengan spasi, titik dua, koma, `0x` per byte, atau `\x`), lalu Base64 (standar dan URL-safe, padding diperbaiki, minimal 8 karakter).
   - Hasil satu lapis diterima hanya kalau valid UTF-8 dan minimal 90% karakternya bisa dicetak. Kalau tidak memenuhi, encoding berikutnya dicoba.
-  - Tambahan setelah review: hasil juga harus tidak kosong dan minimal 50% ASCII; deretan angka saja (misalnya `20242025`) tidak dianggap hex; Base64 hanya membuang pindah baris, bukan spasi.
+  - Tambahan setelah review: hasil juga harus tidak kosong dan minimal 50% ASCII; deretan angka saja (misalnya `20242025`, `2024 2025`, atau `0812 3456`) tidak dianggap hex kecuali bertanda `0x` atau `\x`; Base64 hanya membuang pindah baris, bukan spasi.
   - Maksimal 3 lapis. Berhenti kalau tidak ada encoding lagi yang cocok.
   - Kalau tidak ada satu lapis pun yang terbuka, kembalikan error 400 "Tidak ada encoding yang dikenali".
   - Hasil dipotong maksimal 10.000 karakter.

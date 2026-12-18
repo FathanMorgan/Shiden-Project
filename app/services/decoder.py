@@ -23,9 +23,10 @@ def _url(s: str) -> bytes | None:
 
 
 def _hex(s: str) -> bytes | None:
-    if s.isdigit():  # tanggal atau nomor seperti 20242025, bukan hex
-        return None
+    marked = re.search(r"0[xX]|\\x", s)
     s = re.sub(r"\s|[:,]|\\x|0[xX]", "", s)  # 48 65, 48:65, \x48\x65, 0x48 0x65, 0x48,0x65
+    if not marked and s.isdigit():  # tanggal atau nomor seperti 20242025 atau 0812 3456, bukan hex
+        return None
     if len(s) % 2 or not re.fullmatch(r"[0-9a-fA-F]{8,}", s):
         return None
     return bytes.fromhex(s)
