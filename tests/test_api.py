@@ -298,3 +298,34 @@ def test_subdomain_tab_one_line_per_brand_and_domain(mocked, monkeypatch):
     monkeypatch.setattr(reputation, "check_subdomains", fake)
     r = client.post("/api/analyze", data={"kind": "subdomain", "domain": "akun-aman.xyz"})
     assert r.text.count("Nama BCA dipakai di subdomain akun-aman[.]xyz") == 1
+
+
+# --- Tab Decode ---
+
+
+def test_decode_tab(mocked):
+    import base64
+
+    page = client.get("/").text
+    assert 'data-tab="decode"' in page and 'name="encoded"' in page
+
+    msg = "Paket tertahan, cek resi di cek-resi.top/x"
+    r = client.post("/api/analyze", data={"kind": "decode", "encoded": base64.b64encode(msg.encode()).decode()})
+    assert r.status_code == 200
+    assert mocked["ai"][0]["text"] == msg and "cek-resi.top" in str(mocked["rep"][0])
+    assert "Hasil decode" in r.text and "Langkah: Base64" in r.text and msg in r.text
+    assert mocked["sent"][0]["input"] == {"kind": "decode", "text": msg, "steps": ["Base64"]}  # sandi asli tidak ikut
+
+
+def test_decode_tab_rejects_plain_text(mocked):
+    for bad in ("halo apa kabar", "  "):
+        r = client.post("/api/analyze", data={"kind": "decode", "encoded": bad})
+        assert r.status_code == 400
+    assert not mocked["ai"] and not mocked["rep"]
+
+
+def test_decode_tab_escapes_html(mocked):
+    import base64
+
+    r = client.post("/api/analyze", data={"kind": "decode", "encoded": base64.b64encode(b"<script>alert(1)</script>").decode()})
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in r.text and "<script>alert(1)" not in r.text

@@ -93,6 +93,14 @@
     </div>
     {% endif %}
 
+    {% if r.input.steps %}
+    <div>
+      <h2 class="font-display text-base uppercase text-ink-muted">{{ t.decode_title }}</h2>
+      <p class="mt-2 text-ink-muted">{{ t.decode_steps.format(steps=r.input.steps | join(" → ")) }}</p>
+      <pre class="mt-2 whitespace-pre-wrap break-all border-4 border-edge bg-void p-4 font-mono text-xl">{{ r.input.text }}</pre>
+    </div>
+    {% endif %}
+
     {% if rep.crtsh %}
     {% set crt = rep.crtsh %}
     <div>

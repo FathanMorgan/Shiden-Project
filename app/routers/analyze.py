@@ -1,4 +1,4 @@
-"""POST /api/analyze: teks, link, IP, subdomain, screenshot, atau .eml -> halaman hasil.
+"""POST /api/analyze: teks, link, IP, subdomain, teks tersandi, screenshot, atau .eml -> halaman hasil.
 
 Urutan sesuai docs/ROADMAP.md bagian "Alur kerja". Notifikasi Telegram dikirim lewat BackgroundTasks
 setelah halaman hasil terkirim, jadi pengguna tidak ikut menunggu.
@@ -15,7 +15,7 @@ from slowapi.util import get_remote_address
 
 from app.i18n import STRINGS, pick_lang
 from app.routers.pages import templates
-from app.services import ai_analyzer, brand_check, email_parser, notifier, reputation, subdomains
+from app.services import ai_analyzer, brand_check, decoder, email_parser, notifier, reputation, subdomains
 from app.services.extractor import extract
 from app.services.redactor import redact, redact_deep
 from app.services.scorer import score
@@ -60,6 +60,7 @@ async def analyze(
     url: str = Form(""),
     ip: str = Form(""),
     domain: str = Form(""),
+    encoded: str = Form(""),
     image: UploadFile | None = File(None),
     eml: UploadFile | None = File(None),
 ):
@@ -67,10 +68,16 @@ async def analyze(
     inp: dict = {"kind": kind}
     email = None
 
-    if kind in ("text", "link", "ip"):
-        content = {"text": text, "link": url, "ip": ip}[kind].strip()
+    if kind in ("text", "link", "ip", "decode"):
+        content = {"text": text, "link": url, "ip": ip, "decode": encoded}[kind].strip()
         if not content:
             raise HTTPException(400, "Input kosong")
+        if kind == "decode":
+            dec = decoder.decode(content)
+            if not dec["steps"]:
+                raise HTTPException(400, STRINGS[lang]["decode_none"])
+            # Sandi asli tidak disimpan: redaksi tidak bisa melihat data pribadi di dalamnya.
+            content, inp["steps"] = dec["text"], dec["steps"]
         inp["text"] = content
         iocs = extract(content)
         if kind == "ip" and not iocs["ips"]:

@@ -22,7 +22,7 @@ API = "https://api.telegram.org/bot{token}/{method}"
 MAX_LEN = 4096
 KANJI = {"Aman": "安全", "Waspada": "注意", "Bahaya": "危険"}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
-KINDS = {"text": "teks", "link": "link", "ip": "IP", "subdomain": "subdomain", "image": "screenshot", "eml": "email"}
+KINDS = {"text": "teks", "link": "link", "ip": "IP", "subdomain": "subdomain", "decode": "decode", "image": "screenshot", "eml": "email"}
 
 
 def defang(value: str) -> str:

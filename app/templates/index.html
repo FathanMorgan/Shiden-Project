@@ -64,7 +64,7 @@
 
   <div class="p-4 sm:p-6">
     <div role="tablist" aria-label="{{ t.input_type }}" class="flex gap-1 border-b-4 border-edge">
-      {% for key, icon in [("text", "message"), ("link", "link"), ("ip", "server"), ("subdomain", "globe"), ("image", "image"), ("eml", "mail")] %}
+      {% for key, icon in [("text", "message"), ("link", "link"), ("ip", "server"), ("subdomain", "globe"), ("decode", "code"), ("image", "image"), ("eml", "mail")] %}
       <!-- Enam label tidak muat dalam satu baris: label teks hanya di tab aktif (mulai sm), tab lain ikon + tooltip. -->
       <button type="button" role="tab" id="tab-{{ key }}" data-tab="{{ key }}" title="{{ t['tab_' ~ key] }}"
               aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}"
@@ -105,6 +105,14 @@
                class="field mt-2 w-full rounded-none border-4 border-edge bg-void p-4 font-mono text-xl text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
                placeholder="{{ t.subdomain_placeholder }}">
         <p class="mt-2 text-ink-muted">{{ t.subdomain_hint }}</p>
+      </section>
+
+      <section role="tabpanel" id="panel-decode" aria-labelledby="tab-decode" data-panel="decode" hidden>
+        <label for="in-decode" class="block font-display uppercase text-ink-muted">{{ t.decode_label }}</label>
+        <textarea id="in-decode" name="encoded" rows="6" required autocomplete="off" spellcheck="false"
+                  class="field mt-2 w-full rounded-none border-4 border-edge bg-void p-4 font-mono text-xl leading-relaxed text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
+                  placeholder="{{ t.decode_placeholder }}"></textarea>
+        <p class="mt-2 text-ink-muted">{{ t.decode_hint }}</p>
       </section>
 
       {% for key, icon, accept, hint in [
