@@ -269,6 +269,14 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 **Selesai jika:** demo live berjalan dengan redaksi aktif.
 
+### Rencana berikutnya: Cek IP + GeoIP
+
+Belum dijadwalkan. Dikerjakan setelah Fase 6.
+
+- [ ] Cek reputasi IP lewat VirusTotal `GET /api/v3/ip_addresses/{ip}`: tampilkan apakah IP sudah pernah dicek VirusTotal (404 = belum ada data) dan jumlah engine yang menandai malicious
+- [ ] GeoIP: tampilkan lokasi IP. Negara, ASN, dan pemilik jaringan sudah ada di respons VirusTotal. Untuk kota, perlu sumber tambahan, misalnya database lokal MaxMind GeoLite2
+- [ ] Pakai klien dan cache 1 jam di `virustotal.py`, dan hitung ke batas 4 request per menit bersama cek URL
+
 ## Keamanan dan privasi
 
 Selama dipakai sendiri, yang dijaga cukup API key dan cara aplikasi memperlakukan link. Aturan privasi pengguna wajib aktif sebelum repo dibuka publik atau aplikasi di-deploy.
