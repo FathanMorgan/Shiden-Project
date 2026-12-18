@@ -156,7 +156,7 @@ Hindari: karakter anime atau game, maskot, bunga sakura berlebihan, torii, katan
 ## Komponen
 
 - **Kartu (gaya jendela pixel)**: `.px-box` dengan latar `#13111C`. Bagian atasnya bilah judul setinggi 40 px berlatar ungu utama dengan judul Silkscreen 16 px kapital, misalnya `PERIKSA PESAN` atau `HASIL`. Tidak ada tombol minimize/maximize/close palsu di bilah judul.
-- **Tab input**: deretan tab bergaya map file. Tab aktif berlatar ungu utama dan menempel ke kartu (border bawah hilang), tab tidak aktif berlatar `#13111C` dengan border `#2A2438`. Setiap tab: ikon 24 px + label Silkscreen 16 px.
+- **Tab input**: deretan tab bergaya map file. Tab aktif berlatar ungu utama dan menempel ke kartu (border bawah hilang), tab tidak aktif berlatar `#13111C` dengan border `#2A2438`. Setiap tab: ikon 24 px. Label Silkscreen 16 px hanya tampil di tab aktif mulai lebar `sm` (enam label tidak muat satu baris); tab lain cukup ikon dengan tooltip `title`, label tetap ada untuk pembaca layar. Deretan tab mengisi lebar penuh kartu supaya tepi kiri dan kanan seimbang.
 - **Input dan textarea**: latar `#0A0A0F`, border 4 px `#2A2438`, sudut siku, teks Pixelify Sans 16 px. Saat fokus: border ungu terang + `.px-glow`. Placeholder berwarna teks sekunder.
 - **Tombol utama "Periksa"**: `.px-box .px-btn`, latar ungu utama, border ungu terang, teks putih Silkscreen 16 px. Saat hover dan fokus keyboard: `.px-glow` di pembungkusnya. Saat ditekan: turun 4 px.
 - **Tombol sekunder** (misalnya "Cek pesan lain", "Salin"): sama, tapi latar `#13111C`, border `#2A2438`, teks ungu terang.
