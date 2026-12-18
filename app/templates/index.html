@@ -7,6 +7,13 @@
   </script>
   <style>
     html:not([data-intro]) #intro, html[data-intro] #app { display: none; }
+
+    /* Loading: 20 blok terisi satu per satu (clip 5% per frame selalu jatuh di celah antar-blok). */
+    .load-fill { clip-path: inset(0 100% 0 0); animation: load-fill 4s steps(20, jump-start) infinite; }
+    @keyframes load-fill { to { clip-path: inset(0 0 0 0); } }
+    .load-zap { animation: load-zap 800ms steps(1) infinite; }
+    @keyframes load-zap { 50% { visibility: hidden; } }
+    @media (prefers-reduced-motion: reduce) { .load-bar, .load-zap { display: none; } }
   </style>
 {% endblock %}
 
@@ -101,10 +108,21 @@
     </div>
 
     <div class="px-glow-hover mt-6">
-      <button type="submit"
-              class="px-box px-btn w-full border-shiden-light bg-shiden px-4 py-4 font-display text-base uppercase text-white focus:outline-none">
+      <button type="submit" id="check-btn"
+              class="px-box px-btn w-full border-shiden-light bg-shiden px-4 py-4 font-display text-base uppercase text-white focus:outline-none disabled:cursor-wait">
         {{ t.submit }}
       </button>
+    </div>
+
+    <div id="loading" role="status" hidden class="mt-6">
+      <div class="load-bar relative flex gap-1" aria-hidden="true">
+        {% for i in range(20) %}<span class="h-6 flex-1 bg-edge"></span>{% endfor %}
+        <div class="load-fill absolute inset-0 flex gap-1">{% for i in range(20) %}<span class="h-6 flex-1 bg-shiden-light"></span>{% endfor %}</div>
+      </div>
+      <p class="mt-4 flex items-center gap-2 text-ink-muted">
+        <span class="load-zap px-icon px-art h-6 w-6 text-shiden-light" aria-hidden="true">{% include "zap.svg" %}</span>
+        <span>{{ t.analyzing }}<span id="dots">…</span></span>
+      </p>
     </div>
   </div>
 </form>

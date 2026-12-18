@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t["label_" ~ r.label] | upper }} · SHIDEN 紫電{% endblock %}
+
+{% block head %}
+  <style>
+    .st-safe { --st: #4ADE80; }
+    .st-warn { --st: #FBBF24; }
+    .st-danger { --st: #F87171; }
+
+    /* Label muncul 3 frame (sekitar 300 ms): kotak kosong, border menyala, lalu isi lengkap. */
+    .label-box { border-color: var(--st); animation: label-border 300ms steps(1) both; }
+    .label-box > * { animation: label-fill 300ms steps(1) both; }
+    @keyframes label-border { 0% { border-color: #2A2438; } 33.3% { border-color: var(--st); } }
+    @keyframes label-fill { 0% { opacity: 0; } 66.6% { opacity: 1; } }
+
+    /* Blok bar skor terisi berurutan, 20 ms per blok, setelah label selesai muncul. */
+    .blk-on { background: var(--st); animation: blk-on 1ms steps(1) backwards; animation-delay: calc(300ms + var(--i) * 20ms); }
+    @keyframes blk-on { from { background: #2A2438; } }
+
+    .dashed-top { border-top: 4px dashed #2A2438; }
+  </style>
+{% endblock %}
+
+{% block content %}
+{% set k, icon, kanji = {"Aman": ("safe", "check", "安全"), "Waspada": ("warn", "warning-diamond", "注意"), "Bahaya": ("danger", "close", "危険")}[r.label] %}
+{% set ai = r.ai %}
+{% set rep = r.reputation %}
+{% set reasons = ai.reasons[1:] if ai.reasons else r.signals | map(attribute="signal") | list %}
+
+<section class="st-{{ k }} px-box border-edge bg-panel" aria-labelledby="result-title">
+  <h1 id="result-title" class="flex h-10 items-center bg-shiden px-4 font-display text-base uppercase text-white">{{ t.result_title }}</h1>
+
+  <div class="space-y-6 p-4 sm:p-6">
+    {# Di HP ikon+kanji di atas kata: satu baris 32 px tidak muat di lebar 390 px. #}
+    <div class="label-box px-box flex flex-col items-center justify-center gap-2 bg-void p-4 sm:flex-row sm:gap-4">
+      <div class="flex items-center gap-4">
+        <span class="px-icon px-art h-12 w-12 shrink-0 text-[color:var(--st)]" aria-hidden="true">{% include icon ~ ".svg" %}</span>
+        <span class="font-jp text-[32px] leading-8 text-[color:var(--st)]" lang="ja" aria-hidden="true">{{ kanji }}</span>
+      </div>
+      <span class="font-display text-[32px] font-bold uppercase leading-8 tracking-wider">{{ t["label_" ~ r.label] }}</span>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div role="meter" aria-label="{{ t.score }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.score }}"
+           class="flex flex-1 gap-1">
+        {% set filled = (r.score + 4) // 5 %}
+        {% for i in range(20) %}<span class="h-6 flex-1 {{ 'blk-on' if i < filled else 'bg-edge' }}" style="--i: {{ i }}"></span>{% endfor %}
+      </div>
+      <span class="font-mono text-xl leading-none">{{ r.score }}/100</span>
+    </div>
+
+    <div class="px-box border-shiden-light bg-void p-4">
+      {% if ai.error %}
+        <p>{{ t.ai_unavailable }}</p>
+      {% else %}
+        <p class="font-display text-base uppercase text-shiden-light">{{ t.scam_type }}: {{ ai.scam_type }}</p>
+        {% if ai.reasons %}<p class="mt-2 leading-relaxed">{{ ai.reasons[0] }}</p>{% endif %}
+      {% endif %}
+    </div>
+
+    {% if reasons %}
+    <div>
+      <h2 class="font-display text-base uppercase text-ink-muted">{{ t.reasons }}</h2>
+      <ul class="mt-2 space-y-2">
+        {% for reason in reasons %}
+        <li class="flex gap-4 leading-relaxed"><span class="mt-2 h-2 w-2 shrink-0 bg-[color:var(--st)]" aria-hidden="true"></span><span>{{ reason }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div>
+      <h2 class="font-display text-base uppercase text-ink-muted">{{ t.advice }}</h2>
+      <ol class="mt-2 space-y-2">
+        {% for tip in ai.advice or [t.advice_fallback] %}
+        <li class="flex gap-4 leading-relaxed"><span class="shrink-0 font-display text-shiden-light" aria-hidden="true">[{{ loop.index }}]</span><span>{{ tip }}</span></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    {% if rep.safebrowsing.matches is defined and r.iocs.urls %}
+    <p class="text-ink-muted">Advisory provided by Google</p>
+    {% endif %}
+
+    <a href="/" class="px-box px-btn flex items-center justify-center gap-2 border-edge bg-panel px-4 py-4 font-display text-base uppercase text-shiden-light focus:outline-none focus-visible:border-shiden-light">
+      <span class="px-icon px-art h-6 w-6" aria-hidden="true">{% include "arrow-left.svg" %}</span>
+      {{ t.again }}
+    </a>
+  </div>
+</section>
+
+<section class="mt-8">
+  <button type="button" id="tech-toggle" aria-expanded="false" aria-controls="tech"
+          class="px-box flex w-full items-center justify-between border-edge bg-panel px-4 py-3 font-display text-base uppercase focus:outline-none focus-visible:border-shiden-light">
+    <span>{{ t.tech }}</span>
+    <span class="px-icon px-art h-6 w-6 text-shiden-light" data-chevron="down" aria-hidden="true">{% include "chevron-down.svg" %}</span>
+    <span class="px-icon px-art h-6 w-6 text-shiden-light" data-chevron="up" aria-hidden="true" hidden>{% include "chevron-up.svg" %}</span>
+  </button>
+
+  <div id="tech" hidden class="mt-4 border-4 border-edge bg-void p-4 font-mono text-xl leading-6">
+    {# IOC #}
+    <h2 class="font-display text-base uppercase text-ink-muted">IOC</h2>
+    {% set rows = [] %}
+    {% for u in r.iocs.urls %}{% set _ = rows.append(("URL", u | defang)) %}{% endfor %}
+    {% for d in r.iocs.domains %}{% set _ = rows.append(("DOMAIN", d | defang)) %}{% endfor %}
+    {% for ip in r.iocs.ips %}{% set _ = rows.append(("IP", ip | defang)) %}{% endfor %}
+    {% for a in (r.email or {}).attachments or [] %}{% set _ = rows.append(("FILE", a.filename)) %}{% set _ = rows.append(("SHA256", a.sha256)) %}{% endfor %}
+    {% if rows %}
+    <table class="mt-2 w-full table-fixed">
+      <thead><tr class="text-left text-ink-muted"><th class="w-24 font-normal uppercase">{{ t.type }}</th><th class="font-normal uppercase">{{ t.value }}</th><th class="w-8"><span class="sr-only">{{ t.copy }}</span></th></tr></thead>
+      <tbody>
+        {% for kind, value in rows %}
+        <tr>
+          <td class="align-top">{{ kind }}</td>
+          <td class="break-all align-top" title="{{ value }}">{{ value | mid }}</td>
+          <td class="align-top">
+            <button type="button" data-copy="{{ value }}" class="block h-6 w-6 text-shiden-light focus:outline-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-shiden-light">
+              <span class="px-icon px-art block h-6 w-6" aria-hidden="true">{% include "copy.svg" %}</span>
+              <span class="sr-only">{{ t.copy }} {{ value }}</span>
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="mt-2">{{ t.none }}</p>
+    {% endif %}
+    <p id="copy-status" class="sr-only" aria-live="polite" data-copied="{{ t.copied }}"></p>
+
+    {# Hasil pengecekan: satu baris ringkas per sumber, lalu nilai mentahnya #}
+    <h2 class="dashed-top mt-4 pt-4 font-display text-base uppercase text-ink-muted">{{ t.checks }}</h2>
+    {% set gsb = rep.safebrowsing %}
+    {% set checks = [
+      ("VIRUSTOTAL", rep.virustotal),
+      ("SAFE BROWSING", gsb),
+      ("WHOIS", rep.domain_age),
+      ("AI", ai),
+    ] + ([("EMAIL", {"from": r.email["from"], "reply_to": r.email.reply_to, "subject": r.email.subject, "auth": r.email.auth})] if r.email else []) %}
+    {% for name, raw in checks %}
+    <div class="mt-2">
+      <p class="text-ink-muted">{{ name }}</p>
+      <p class="break-all">
+        {% if name == "VIRUSTOTAL" %}
+          {% for v in raw %}{{ v.url | defang | mid }}: {% if v.malicious is defined %}{{ v.malicious }}/{{ v.total }} malicious{% elif v.found == false %}{{ t.not_found }}{% else %}{{ v.error }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
+        {% elif name == "SAFE BROWSING" %}
+          {% if raw.error %}{{ raw.error }}{% elif raw.matches %}{% for u, types in raw.matches.items() %}{{ u | defang | mid }}: {{ types | join(", ") }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% elif r.iocs.urls %}{{ t.no_match }}{% else %}-{% endif %}
+        {% elif name == "WHOIS" %}
+          {% for d in raw %}{{ d.domain | defang }}: {% if d.age_days is defined %}{{ d.age_days }} {{ t.days }} ({{ d.created }}){% else %}{{ d.error }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
+        {% elif name == "AI" %}
+          {% if raw.error %}{{ t.ai_unavailable }} {{ raw.error }}{% else %}{{ raw.risk_level }} · {{ raw.scam_type }}{% endif %}
+        {% else %}
+          {% for m, v in raw.auth.items() %}{{ m }}={{ v }} {% else %}{{ t.none }}{% endfor %}{% if r.email.reply_to_mismatch %}<br>{{ t.reply_to_mismatch }}{% endif %}
+        {% endif %}
+      </p>
+      <pre class="mt-1 whitespace-pre-wrap break-all font-mono text-xl leading-6 text-ink-muted">{{ raw | tojson(indent=2) }}</pre>
+    </div>
+    {% endfor %}
+
+    {# Rincian skor #}
+    <h2 class="dashed-top mt-4 pt-4 font-display text-base uppercase text-ink-muted">{{ t.breakdown }}</h2>
+    <table class="mt-2 w-full table-fixed">
+      <thead><tr class="text-left text-ink-muted"><th class="font-normal uppercase">{{ t.signal }}</th><th class="w-16 text-right font-normal uppercase">{{ t.points }}</th></tr></thead>
+      <tbody>
+        {% for s in r.signals %}<tr><td class="align-top">{{ s.signal }}</td><td class="text-right align-top">+{{ s.points }}</td></tr>{% endfor %}
+        <tr class="dashed-top"><td class="pt-2 uppercase">Total</td><td class="pt-2 text-right">{{ r.score }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

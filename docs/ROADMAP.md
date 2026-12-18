@@ -243,10 +243,10 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 ### Fase 4: Skor, halaman hasil, dan Telegram
 
 - [x] `scorer.py` dengan bobot dari tabel di atas
-- [ ] `result.html`: label (ikon pixel + kanji + teks), bar skor 20 blok, ringkasan AI dalam kotak dialog pixel, alasan, saran tindakan, Mode Teknis gaya terminal pixel yang bisa dibuka-tutup, sesuai [DESIGN.md](DESIGN.md)
-- [ ] Animasi loading bar blok pixel (`steps()`) dan efek muncul label hasil per frame, dengan dukungan `prefers-reduced-motion`
-- [ ] `email_parser.py` untuk input file .eml
-- [ ] `notifier.py` sesuai spesifikasi di atas, dijalankan lewat `BackgroundTasks`
+- [x] `result.html`: label (ikon pixel + kanji + teks), bar skor 20 blok, ringkasan AI dalam kotak dialog pixel, alasan, saran tindakan, Mode Teknis gaya terminal pixel yang bisa dibuka-tutup, sesuai [DESIGN.md](DESIGN.md)
+- [x] Animasi loading bar blok pixel (`steps()`) dan efek muncul label hasil per frame, dengan dukungan `prefers-reduced-motion`
+- [x] `email_parser.py` untuk input file .eml
+- [x] `notifier.py` sesuai spesifikasi di atas, dijalankan lewat `BackgroundTasks`
 
 **Selesai jika:** alur penuh jalan di lokal untuk keempat jenis input, dan setiap cek muncul di Telegram lengkap dengan `report.json`.
 

@@ -76,7 +76,7 @@ Kelompok D membuktikan bahwa `hxxp` dan `[.]` dikembalikan ke bentuk asli sebelu
 uvicorn app.main:app --reload
 ```
 
-Buka http://127.0.0.1:8000. Yang bisa dicek sekarang: keempat tab bisa dipindah (klik atau tombol panah kiri/kanan), dan tampilan rapi di layar HP maupun laptop. Tombol **Periksa** belum berfungsi dan akan menampilkan `{"detail":"Not Found"}`.
+Buka http://127.0.0.1:8000. Yang bisa dicek sekarang: keempat tab bisa dipindah (klik atau tombol panah kiri/kanan), dan tampilan rapi di layar HP maupun laptop. Sejak Fase 4 tombol **Periksa** berfungsi untuk keempat tab. Isi semua key di `.env` (termasuk `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`) supaya setiap cek juga muncul di Telegram beserta `report.json`.
 
 ## Yang baru bisa diuji nanti
 

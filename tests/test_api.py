@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -32,3 +34,98 @@ def test_language_switch():
     c.get("/?lang=xx")  # nilai asing jatuh ke bahasa Indonesia
     r = c.get("/")
     assert "Periksa pesan" in r.text and "Mulai" in r.text and "Play" not in r.text
+
+
+# --- POST /api/analyze: Gemini, reputasi, dan Telegram di-mock ---
+
+import pytest  # noqa: E402
+
+from app.services import ai_analyzer, notifier, reputation  # noqa: E402
+
+SAMPLES = Path(__file__).parent.parent / "Shiden_Testfile"
+AI_HIGH = {"risk_level": "tinggi", "scam_type": "kurir palsu", "reasons": ["Mengaku kurir.", "Link aneh."], "advice": ["Jangan klik link ini"], "urls_found": ["cek-resi.top/x"]}
+CLEAN = {"virustotal": [], "safebrowsing": {"matches": {}}, "domain_age": []}
+
+
+@pytest.fixture
+def mocked(monkeypatch):
+    calls = {"ai": [], "rep": [], "sent": []}
+
+    async def fake_ai(text="", image=None, mime_type="image/png", lang="id", client=None):
+        calls["ai"].append({"text": text, "image": image, "mime": mime_type, "lang": lang})
+        return calls.get("ai_reply", AI_HIGH)
+
+    async def fake_rep(iocs):
+        calls["rep"].append(iocs)
+        return CLEAN
+
+    async def fake_send(result, client=None):
+        calls["sent"].append(result)
+        return True
+
+    monkeypatch.setattr(ai_analyzer, "analyze", fake_ai)
+    monkeypatch.setattr(reputation, "check_all", fake_rep)
+    monkeypatch.setattr(notifier, "send", fake_send)
+    return calls
+
+
+def test_analyze_text(mocked):
+    r = client.post("/api/analyze", data={"kind": "text", "text": "Paket tertahan, cek resi di cek-resi.top/x"})
+    assert r.status_code == 200
+    assert "<title>WASPADA · SHIDEN" in r.text and "st-warn" in r.text  # AI tinggi saja = 30 -> Waspada
+    assert 'aria-valuenow="30"' in r.text and "kurir palsu" in r.text and "Jangan klik link ini" in r.text
+    assert "cek-resi[.]top/x" in r.text  # IOC di Mode Teknis di-defang
+    assert mocked["rep"][0]["urls"] == ["cek-resi.top/x"]
+    [sent] = mocked["sent"]  # Telegram dikirim sekali lewat BackgroundTasks
+    assert sent["input"] == {"kind": "text", "text": "Paket tertahan, cek resi di cek-resi.top/x"}
+    assert sent["score"] == 30 and sent["label"] == "Waspada" and sent["ai"] == AI_HIGH
+
+
+def test_analyze_link_english(mocked):
+    mocked["ai_reply"] = {"risk_level": "rendah", "scam_type": "tidak ada", "reasons": ["Domain resmi."], "advice": [], "urls_found": []}
+    c = TestClient(app, cookies={"lang": "en"})
+    r = c.post("/api/analyze", data={"kind": "link", "url": "https://www.google.com"})
+    assert r.status_code == 200 and "<title>SAFE · SHIDEN" in r.text
+    assert mocked["ai"][0]["lang"] == "en"
+    assert "Advisory provided by Google" in r.text
+
+
+def test_analyze_image_runs_ai_first(mocked):
+    png = (SAMPLES / "3_screenshot" / "01_penipuan_kurir.png").read_bytes()
+    r = client.post("/api/analyze", data={"kind": "image"}, files={"image": ("chat.png", png, "image/png")})
+    assert r.status_code == 200
+    assert mocked["ai"][0]["image"] == png and mocked["ai"][0]["mime"] == "image/png"
+    assert mocked["rep"][0]["urls"] == ["cek-resi.top/x"]  # URL dari AI diteruskan ke reputasi
+    assert mocked["sent"][0]["input"] == {"kind": "image", "filename": "chat.png"}
+
+
+def test_analyze_image_rejects_non_image(mocked):
+    r = client.post("/api/analyze", data={"kind": "image"}, files={"image": ("x.png", b"<html>", "image/png")})
+    assert r.status_code == 400 and not mocked["ai"] and not mocked["sent"]
+
+
+def test_analyze_eml(mocked):
+    raw = (SAMPLES / "4_email" / "01_phishing_bank_lampiran_apk.eml").read_bytes()
+    r = client.post("/api/analyze", data={"kind": "eml"}, files={"eml": ("bank.eml", raw, "message/rfc822")})
+    assert r.status_code == 200 and "<title>BAHAYA · SHIDEN" in r.text
+    sent = mocked["sent"][0]
+    points = {s["signal"]: s["points"] for s in sent["signals"]}
+    assert points["Ada link atau lampiran .apk"] == 20 and points["Email gagal SPF, DKIM, atau DMARC"] == 10
+    assert sent["score"] == 60 and sent["label"] == "Bahaya"
+    assert sent["input"] == {"kind": "eml", "filename": "bank.eml"} and "text" not in sent["email"]
+    assert "Verifikasi_Sentosa.apk" in mocked["ai"][0]["text"]
+    assert "Verifikasi_Sentosa.apk" in r.text and sent["email"]["attachments"][0]["sha256"] in r.text
+
+
+def test_analyze_ai_unavailable_shows_signals(mocked):
+    mocked["ai_reply"] = {"risk_level": "sedang", "error": "GEMINI_API_KEY belum diisi"}
+    r = client.post("/api/analyze", data={"kind": "text", "text": "buka http://198.51.100.23/daftar"})
+    assert r.status_code == 200 and "Analisis AI tidak tersedia." in r.text
+    assert "Link atau alamat memakai IP mentah" in r.text  # alasan diambil dari sinyal skor
+    assert mocked["sent"][0]["score"] == 35
+
+
+def test_analyze_empty_and_unknown(mocked):
+    assert client.post("/api/analyze", data={"kind": "text", "text": "  "}).status_code == 400
+    assert client.post("/api/analyze", data={"kind": "zip"}).status_code == 400
+    assert not mocked["sent"]

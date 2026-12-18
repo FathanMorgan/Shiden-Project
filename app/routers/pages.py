@@ -5,10 +5,14 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.i18n import STRINGS, pick_lang
+from app.services.notifier import defang
 
 APP_DIR = Path(__file__).parent.parent
 # static/icons ikut dimuat supaya SVG Pixelarticons bisa di-include inline (warna ikut currentColor).
 templates = Jinja2Templates(directory=[APP_DIR / "templates", APP_DIR / "static" / "icons"])
+templates.env.filters["defang"] = defang
+# Potong nilai panjang (URL, hash) di tengah supaya tidak ada scroll horizontal di HP. Nilai lengkap tetap disalin.
+templates.env.filters["mid"] = lambda s, n=32: s if len(s) <= n else s[: n // 2] + "…" + s[-(n // 2 - 1) :]
 router = APIRouter()
 
 
