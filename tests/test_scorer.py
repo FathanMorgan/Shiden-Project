@@ -93,3 +93,9 @@ def test_virustotal_ip_counts_as_virustotal_signal():
     rep = {"virustotal": [{"malicious": 0}], "virustotal_ip": [{"ip": "8.8.8.8", "malicious": 5}]}
     res = score(extract("buka 8.8.8.8"), rep)
     assert {"signal": "VirusTotal: 3 engine atau lebih menandai malicious", "points": 35} in res["signals"]
+
+
+def test_brand_in_subdomain_signal():
+    hit = [{"host": "bca.co.id.akun-aman.xyz", "brand": "BCA", "registered": "akun-aman.xyz"}]
+    r = score(NO_IOC, CLEAN, impersonation=hit * 2)
+    assert points(r) == {"Nama brand dipakai di subdomain domain lain": 25} and r["label"] == "Aman"

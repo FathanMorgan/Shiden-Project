@@ -15,7 +15,7 @@ from slowapi.util import get_remote_address
 
 from app.i18n import STRINGS, pick_lang
 from app.routers.pages import templates
-from app.services import ai_analyzer, email_parser, notifier, reputation
+from app.services import ai_analyzer, brand_check, email_parser, notifier, reputation
 from app.services.extractor import extract
 from app.services.redactor import redact, redact_deep
 from app.services.scorer import score
@@ -100,6 +100,7 @@ async def analyze(
     else:
         raise HTTPException(400, "Jenis input tidak dikenal")
 
+    impersonation = brand_check.impersonations(iocs["domains"])
     result = {
         "time": datetime.now().astimezone().isoformat(timespec="seconds"),
         "input": inp,
@@ -107,6 +108,7 @@ async def analyze(
         "reputation": rep,
         "ai": ai,
         "email": email,
+        "impersonation": impersonation,
         **score(
             # Di tab IP, "memakai IP mentah" bukan sinyal: yang dicek memang IP.
             {**iocs, "ips": []} if kind == "ip" else iocs,
@@ -114,6 +116,7 @@ async def analyze(
             ai_risk=ai.get("risk_level"),
             attachments=[a["filename"] for a in (email or {}).get("attachments", [])],
             email_auth_failed=bool(email and email["auth_failed"]),
+            impersonation=impersonation,
         ),
     }
     # Halaman hasil menampilkan data asli ke pemiliknya; Telegram hanya menerima versi yang sudah diredaksi.

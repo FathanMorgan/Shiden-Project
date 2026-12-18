@@ -16,10 +16,12 @@ def score(
     ai_risk: str | None = None,
     attachments: list[str] = (),
     email_auth_failed: bool = False,
+    impersonation: list[dict] = (),
 ) -> dict:
     """iocs = extractor.extract(), reputation = reputation.check_all().
 
     ai_risk: "tinggi" | "sedang" | "rendah" | None (AI tidak dijalankan).
+    impersonation = brand_check.impersonations(): brand di subdomain domain lain.
     Kembalikan {"score", "label", "signals": [{"signal", "points"}]}; tiap sinyal dihitung sekali.
     """
     vt = [*reputation.get("virustotal", []), *reputation.get("virustotal_ip", [])]
@@ -34,6 +36,7 @@ def score(
         (bool(iocs["ips"]), "Link atau alamat memakai IP mentah, bukan nama domain", 20),
         (any(d.get("age_days", 30) < 30 for d in reputation.get("domain_age", [])), "Umur domain di bawah 30 hari", 15),
         (email_auth_failed, "Email gagal SPF, DKIM, atau DMARC", 10),
+        (bool(impersonation), "Nama brand dipakai di subdomain domain lain", 25),
     ]
     signals = [{"signal": name, "points": points} for hit, name, points in checks if hit]
     total = min(sum(s["points"] for s in signals), 100)

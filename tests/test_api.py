@@ -196,3 +196,11 @@ def test_ip_tab(mocked):
 def test_ip_tab_rejects_non_ip(mocked):
     r = client.post("/api/analyze", data={"kind": "ip", "ip": "bukan-ip"})
     assert r.status_code == 400 and not mocked["ai"]
+
+
+def test_brand_impersonation_shown(mocked):
+    r = client.post("/api/analyze", data={"kind": "link", "url": "https://login.bca.co.id.akun-aman.xyz/masuk"})
+    assert r.status_code == 200
+    assert "Nama BCA dipakai di subdomain akun-aman[.]xyz, yang bukan domain resmi BCA" in r.text
+    assert "BRAND" in r.text  # baris Mode Teknis
+    assert mocked["sent"][0]["impersonation"][0]["brand"] == "BCA"

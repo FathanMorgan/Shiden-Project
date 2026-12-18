@@ -176,6 +176,7 @@ Di prompt, pesan pengguna dibungkus sebagai data (misalnya di antara tag `<pesan
 | Link atau alamat memakai IP mentah (termasuk bentuk desimal, hex, oktal, IPv6), bukan nama domain | +20 |
 | Umur domain di bawah 30 hari | +15 |
 | Email gagal SPF, DKIM, atau DMARC | +10 |
+| Nama brand dipakai di subdomain domain lain (misalnya `bca.co.id.akun-aman.xyz`) | +25 |
 
 Skor dibatasi maksimal 100. Label: 0–29 Aman, 30–59 Waspada, 60–100 Bahaya. Bobot boleh disetel ulang setelah diuji dengan sampel.
 
@@ -276,6 +277,14 @@ Dikerjakan atas permintaan user sebelum deploy Fase 6. IP privat atau khusus tid
 - [x] Cek reputasi IP lewat VirusTotal `GET /api/v3/ip_addresses/{ip}`: tampilkan apakah IP sudah pernah dicek VirusTotal (404 = belum ada data) dan jumlah engine yang menandai malicious
 - [ ] GeoIP: tampilkan lokasi IP. Negara, ASN, dan pemilik jaringan sudah ada di respons VirusTotal (sudah tampil). Untuk kota, perlu sumber tambahan, misalnya database lokal MaxMind GeoLite2 (belum)
 - [x] Pakai klien dan cache 1 jam di `virustotal.py`, dan hitung ke batas 4 request per menit bersama cek URL
+
+### Rencana berikutnya: Cek subdomain
+
+Dikerjakan atas permintaan user sebelum deploy Fase 6. Desain: [superpowers/specs/2026-12-18-subdomain-design.md](superpowers/specs/2026-12-18-subdomain-design.md).
+
+- [x] Deteksi nama brand (bank, e-wallet, marketplace, kurir, layanan global) di subdomain domain lain (`brand_check.py`), sinyal +25
+- [ ] Reputasi host subdomain lewat VirusTotal `GET /api/v3/domains/{host}`, memakai sisa kuota setelah URL dan IP
+- [ ] Tab **Subdomain**: daftar subdomain dari log sertifikat crt.sh, ditambah WHOIS dan VirusTotal domain induk, tanpa AI
 
 ## Keamanan dan privasi
 

@@ -79,6 +79,17 @@
       </ol>
     </div>
 
+    {% if r.impersonation %}
+    <div>
+      <h2 class="font-display text-base uppercase text-ink-muted">{{ t.impersonation_title }}</h2>
+      <ul class="mt-2 space-y-2 leading-relaxed">
+        {% for h in r.impersonation %}
+        <li class="break-all">{{ t.impersonation_line.format(brand=h.brand, registered=h.registered | defang) }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
     {% if rep.virustotal_ip %}
     <div>
       <h2 class="font-display text-base uppercase text-ink-muted">{{ t.ip_title }}</h2>
@@ -148,6 +159,7 @@
       ("VIRUSTOTAL IP", rep.virustotal_ip or []),
       ("SAFE BROWSING", gsb),
       ("WHOIS", rep.domain_age),
+      ("BRAND", r.impersonation or []),
       ("AI", ai),
     ] + ([("EMAIL", {"from": r.email["from"], "reply_to": r.email.reply_to, "subject": r.email.subject, "auth": r.email.auth})] if r.email else []) %}
     {% for name, raw in checks %}
@@ -162,6 +174,8 @@
           {% if raw.error %}{{ raw.error }}{% elif raw.matches %}{% for u, types in raw.matches.items() %}{{ u | defang | mid }}: {{ types | join(", ") }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% elif r.iocs.urls %}{{ t.no_match }}{% else %}-{% endif %}
         {% elif name == "WHOIS" %}
           {% for d in raw %}{{ d.domain | defang }}: {% if d.age_days is defined %}{{ d.age_days }} {{ t.days }} ({{ d.created }}){% else %}{{ d.error }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
+        {% elif name == "BRAND" %}
+          {% for h in raw %}{{ h.host | defang | mid }}: {{ h.brand }}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
         {% elif name == "AI" %}
           {% if raw.error %}{{ t.ai_unavailable }} {{ raw.error }}{% else %}{{ raw.risk_level }} · {{ raw.scam_type }}{% endif %}
         {% else %}
