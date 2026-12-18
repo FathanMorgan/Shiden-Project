@@ -12,10 +12,13 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 - Fase 1–5 selesai. Fase 6 sebagian: redaksi (`app/services/redactor.py`), rate limit `slowapi` 10/jam, batas upload 5 MB, disclaimer, `render.yaml`, dan cek riwayat git (bersih) sudah dikerjakan.
 - Deploy **ditunda atas permintaan user**. Alternatif yang sempat dibahas: Vercel (perlu Telegram di-await, upload maks 4 MB, IP dari `x-real-ip`, rate limit/cache memori tidak andal di serverless).
-- `pytest`: 175 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
+- `pytest`: 193 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
 - Repo: github.com/FathanMorgan/Shiden-Project, masih **privat**.
 
 ## Sesi terakhir (2026-12-18)
+
+- Tab **Decode** dikerjakan di branch `fitur-decode` (desain: `docs/superpowers/specs/2026-12-18-decode-design.md`, rencana: `docs/superpowers/plans/2026-12-18-decode.md`). `decoder.py` membuka Base64, hex, dan URL encoding sampai 3 lapis; hasilnya dicek seperti tab Teks. Sandi asli tidak disimpan di hasil (tidak bisa diredaksi). Bahan uji di `Shiden_Testfile/7_decode/`, kunci jawaban di `PANDUAN.md` bagian 6.
+- Cek hash file ke VirusTotal sempat dibahas, lalu ditunda user.
 
 - Cek subdomain dikerjakan di branch `fitur-subdomain` (desain: `docs/superpowers/specs/2026-12-18-subdomain-design.md`, rencana: `docs/superpowers/plans/2026-12-18-subdomain.md`). Ada tiga fitur:
   - Deteksi brand di subdomain (`brand_check.py`, +30; di tab Subdomain host yang diketik ikut dicek).
@@ -29,7 +32,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 1. **Sisa Fase 6** (lihat ROADMAP): pilih platform dan deploy (Render atau Vercel), lalu repo dibuka publik, lalu Checklist portofolio. Tunggu user memintanya.
 2. **Cek IP + GeoIP** sudah dikerjakan sebelum deploy, atas permintaan user: tab **IP** di form (`kind=ip`, sinyal IP mentah tidak dihitung), `virustotal.check_ips()`, hasil di `reputation["virustotal_ip"]`, bahan uji di `Shiden_Testfile/5_ip/`. Sisa: kota (MaxMind GeoLite2), belum diminta.
-3. **Cek subdomain** selesai di branch `fitur-subdomain`, menunggu digabung ke `main`.
+3. **Cek subdomain** sudah digabung ke `main`. **Tab Decode** selesai di branch `fitur-decode`, menunggu digabung ke `main`.
 
 ## Aturan dari user
 

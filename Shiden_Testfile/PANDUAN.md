@@ -14,6 +14,7 @@ Jangan buka link di folder ini di browser. Cukup tempel ke Shiden.
 | `4_email/` | 3 file `.eml`: 2 phishing, 1 normal | Tab **Email** |
 | `5_ip/` | `daftar_ip.txt`, `campuran_ip.txt` (aman + berbahaya), dan 3 pesan berisi IP | Tab **IP** dan cek reputasi IP + GeoIP |
 | `6_subdomain/` | `daftar_domain.txt` dan 3 pesan berisi link bersubdomain | Tab **Subdomain**, deteksi brand di subdomain, reputasi host |
+| `7_decode/` | `daftar_decode.txt`: Base64, URL encoding, hex, berlapis, dan teks biasa | Tab **Decode** |
 
 ## Yang bisa diuji sekarang (Fase 2)
 
@@ -187,3 +188,17 @@ Tab ini tidak memakai AI. Daftar diambil dari log sertifikat crt.sh, ditambah WH
 | C. Ditolak | Error "Tidak ada domain yang valid", tanpa request ke crt.sh |
 
 Jumlah subdomain berubah setiap ada sertifikat baru, jadi angka tidak dicatat di sini.
+
+## 6. Tab Decode
+
+Tempel satu baris dari `7_decode/daftar_decode.txt` ke tab **Decode**. Domain di file itu karangan dan tidak boleh dibuka. Setelah dibuka, teksnya dicek seperti tab Teks: AI dan reputasi link butuh API key seperti biasa. Bagian **Hasil decode** di halaman hasil menampilkan langkah dan teks hasil bukaan.
+
+| Kelompok | Langkah | Teks hasil decode |
+| --- | --- | --- |
+| A. Base64 | `Base64` | Pesan kurir palsu dengan link `cek-resi-paket.xyz/bayar` (link ikut dicek) |
+| B. URL encoding | `URL encoding` | `https://login-bank-verifikasi.xyz/masuk?ref=sms&id=8812` |
+| C. Hex dengan spasi | `Hex` | "Selamat! Anda menang undian. Klaim di hadiah-undian-resmi.xyz" |
+| D. Berlapis | `Base64 → URL encoding` | "Akun diblokir. Verifikasi di https://akun-aman-verifikasi.xyz/v?u=nasabah" |
+| E. Ditolak | - | Error "Tidak ada encoding yang dikenali", tanpa cek AI dan reputasi |
+
+Teks asli yang masih tersandi tidak ikut dikirim ke Telegram, karena data pribadi di dalam sandi tidak bisa diredaksi. Yang dikirim hanya teks hasil decode yang sudah diredaksi.

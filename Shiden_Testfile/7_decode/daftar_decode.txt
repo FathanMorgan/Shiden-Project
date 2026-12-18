@@ -1,0 +1,17 @@
+# Tempel satu baris ke tab Decode. Domain di file ini karangan, jangan dibuka di browser.
+
+# A. Base64: pesan penipuan kurir dengan link
+UGFrZXQgQW5kYSB0ZXJ0YWhhbiBkaSBndWRhbmcuIEJheWFyIG9uZ2tpciBScDE1LjAwMCBkaSBodHRwczovL2Nlay1yZXNpLXBha2V0Lnh5ei9iYXlhciBzZWJlbHVtIGphbSAxOC4wMCBhdGF1IHBha2V0IGRpa2VtYmFsaWthbi4=
+
+# B. URL encoding: link login palsu
+https%3A%2F%2Flogin-bank-verifikasi.xyz%2Fmasuk%3Fref%3Dsms%26id%3D8812
+
+# C. Hex dengan spasi
+53 65 6c 61 6d 61 74 21 20 41 6e 64 61 20 6d 65 6e 61 6e 67 20 75 6e 64 69 61 6e 2e 20 4b 6c 61 69 6d 20 64 69 20 68 61 64 69 61 68 2d 75 6e 64 69 61 6e 2d 72 65 73 6d 69 2e 78 79 7a
+
+# D. Berlapis: Base64 dari teks URL-encoded
+QWt1biUyMGRpYmxva2lyLiUyMFZlcmlmaWthc2klMjBkaSUyMGh0dHBzJTNBJTJGJTJGYWt1bi1hbWFuLXZlcmlmaWthc2kueHl6JTJGdiUzRnUlM0RuYXNhYmFo
+
+# E. Ditolak (error "Tidak ada encoding yang dikenali")
+halo apa kabar
+password

@@ -286,6 +286,12 @@ Dikerjakan atas permintaan user sebelum deploy Fase 6. Desain: [superpowers/spec
 - [x] Reputasi host subdomain lewat VirusTotal `GET /api/v3/domains/{host}`, memakai sisa kuota setelah URL dan IP
 - [x] Tab **Subdomain**: daftar subdomain dari log sertifikat crt.sh, ditambah WHOIS dan VirusTotal domain induk, tanpa AI
 
+### Tab Decode
+
+Dikerjakan atas permintaan user sebelum deploy Fase 6. Desain: [superpowers/specs/2026-12-18-decode-design.md](superpowers/specs/2026-12-18-decode-design.md).
+
+- [x] Tab **Decode**: buka Base64, hex, dan URL encoding sampai 3 lapis (`decoder.py`), tampilkan langkahnya, lalu cek hasilnya seperti tab Teks. Teks asli yang tersandi tidak disimpan di hasil
+
 ## Keamanan dan privasi
 
 Selama dipakai sendiri, yang dijaga cukup API key dan cara aplikasi memperlakukan link. Aturan privasi pengguna wajib aktif sebelum repo dibuka publik atau aplikasi di-deploy.
