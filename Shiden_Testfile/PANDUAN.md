@@ -201,4 +201,4 @@ Tempel satu baris dari `7_decode/daftar_decode.txt` ke tab **Decode**. Domain di
 | D. Berlapis | `Base64 → URL encoding` | "Akun diblokir. Verifikasi di https://akun-aman-verifikasi.xyz/v?u=nasabah" |
 | E. Ditolak | - | Error "Tidak ada encoding yang dikenali", tanpa cek AI dan reputasi |
 
-Teks asli yang masih tersandi tidak ikut dikirim ke Telegram, karena data pribadi di dalam sandi tidak bisa diredaksi. Yang dikirim hanya teks hasil decode yang sudah diredaksi.
+Teks asli yang masih tersandi tidak disimpan di hasil, karena data pribadi di dalam sandi tidak bisa diredaksi. Yang dikirim ke Telegram adalah teks hasil decode yang sudah diredaksi. Pengecualian: sandi yang lebih dari 3 lapis masih tersandi setelah dibuka, jadi sisa sandinya ikut terkirim apa adanya.

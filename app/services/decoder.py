@@ -12,6 +12,7 @@ from urllib.parse import unquote_to_bytes
 MAX_LAYERS = 3
 MAX_CHARS = 10_000
 MIN_READABLE = 0.9
+MIN_ASCII = 0.5  # hasil acak dari kata pendek cenderung huruf non-Latin, misalnya "y袚ɟ"
 
 
 def _url(s: str) -> bytes | None:
@@ -19,6 +20,8 @@ def _url(s: str) -> bytes | None:
 
 
 def _hex(s: str) -> bytes | None:
+    if s.isdigit():  # tanggal atau nomor seperti 20242025, bukan hex
+        return None
     s = re.sub(r"\s|:|\\x", "", s)
     s = s[2:] if s.lower().startswith("0x") else s
     if len(s) % 2 or not re.fullmatch(r"[0-9a-fA-F]{8,}", s):
@@ -27,7 +30,7 @@ def _hex(s: str) -> bytes | None:
 
 
 def _base64(s: str) -> bytes | None:
-    s = re.sub(r"\s", "", s)
+    s = re.sub(r"[\r\n]", "", s)  # hanya pindah baris: kalimat berspasi bukan Base64
     if not re.fullmatch(r"[A-Za-z0-9+/_-]{8,}={0,2}", s):
         return None
     s = s.rstrip("=").replace("-", "+").replace("_", "/")
@@ -38,15 +41,16 @@ def _base64(s: str) -> bytes | None:
 
 
 def _readable(data: bytes | None) -> str | None:
-    """Teks UTF-8 yang minimal 90% karakternya bisa dicetak, atau None."""
-    if not data:
-        return None
+    """Teks UTF-8 tidak kosong, minimal 90% bisa dicetak dan minimal 50% ASCII, atau None."""
     try:
-        text = data.decode("utf-8")
+        text = (data or b"").decode("utf-8")
     except UnicodeDecodeError:
         return None
+    if not text.strip():
+        return None
     ok = sum(ch.isprintable() or ch in "\n\r\t" for ch in text)
-    return text if ok / len(text) >= MIN_READABLE else None
+    ascii_ = sum(ch.isascii() for ch in text)
+    return text if ok / len(text) >= MIN_READABLE and ascii_ / len(text) >= MIN_ASCII else None
 
 
 _DECODERS = (("URL encoding", _url), ("Hex", _hex), ("Base64", _base64))

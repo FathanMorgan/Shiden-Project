@@ -1,6 +1,6 @@
 # Tab Decode: buka teks tersandi lalu cek isinya
 
-Tanggal: 2026-12-18. Status: menunggu persetujuan user.
+Tanggal: 2026-12-18. Status: disetujui user, dikerjakan di branch `fitur-decode`.
 
 ## Tujuan
 
@@ -31,10 +31,11 @@ Alasan: link phishing dan pesan penipuan kadang menyembunyikan alamat tujuan dal
 - **Service baru `app/services/decoder.py`**, hanya parsing string tanpa jaringan. `decode(text) -> {"steps": [...], "text": ...}`.
   - Urutan coba tiap lapis: URL encoding (ada `%XX`), lalu hex (hanya karakter hex, panjang genap, boleh dengan spasi, `0x`, atau `\x`), lalu Base64 (standar dan URL-safe, padding diperbaiki, minimal 8 karakter).
   - Hasil satu lapis diterima hanya kalau valid UTF-8 dan minimal 90% karakternya bisa dicetak. Kalau tidak memenuhi, encoding berikutnya dicoba.
+  - Tambahan setelah review: hasil juga harus tidak kosong dan minimal 50% ASCII; deretan angka saja (misalnya `20242025`) tidak dianggap hex; Base64 hanya membuang pindah baris, bukan spasi.
   - Maksimal 3 lapis. Berhenti kalau tidak ada encoding lagi yang cocok.
   - Kalau tidak ada satu lapis pun yang terbuka, kembalikan error 400 "Tidak ada encoding yang dikenali".
   - Hasil dipotong maksimal 10.000 karakter.
-- **Router**: `kind="decode"`, field form `encoded`. Setelah decode, alurnya sama dengan tab Teks: `extract`, `ai_analyzer.analyze(redact(...))`, `reputation.check_all`, `score`. `inp` menyimpan teks asli dan hasil decode beserta langkahnya.
+- **Router**: `kind="decode"`, field form `encoded`. Setelah decode, alurnya sama dengan tab Teks: `extract`, `ai_analyzer.analyze(redact(...))`, `reputation.check_all`, `score`. `inp` menyimpan hasil decode beserta langkahnya. Teks asli yang tersandi tidak disimpan, karena redaksi tidak bisa melihat data pribadi di dalam sandi (keputusan di rencana kerja).
 - **Form**: tab ke-7 "Decode" dengan textarea, label, placeholder, dan petunjuk dalam ID dan EN di `i18n.py`. Ikon dari Pixelarticons (misalnya `code`), disalin ke `app/static/icons/`. Lebar kartu tetap `max-w-2xl`. Kalau baris tab meluber, naikkan ke `max-w-3xl`.
 - **Halaman hasil**: bagian "Hasil decode" berisi rantai langkah (misalnya `Base64 → URL encoding`) dan teks hasil decode dalam font VT323, di-escape. Bagian lain sama dengan hasil tab Teks.
 - **Telegram**: `notifier.KINDS` ditambah `decode`. Teks diredaksi seperti biasa.

@@ -54,3 +54,15 @@ def test_unreadable_rejected():
 
 def test_output_truncated():
     assert len(decode(b64("a" * 20_000))["text"]) == MAX_CHARS
+
+
+def test_digits_only_not_hex():
+    assert decode("20242025")["steps"] == []  # tanggal atau nomor, bukan hex
+
+
+def test_short_word_not_turned_into_garbage():
+    assert decode("eeiimsmf")["steps"] == []  # dulu jadi "y袚ɟ"
+
+
+def test_whitespace_result_rejected():
+    assert decode(b64("        "))["steps"] == []

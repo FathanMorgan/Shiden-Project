@@ -12,12 +12,12 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 - Fase 1–5 selesai. Fase 6 sebagian: redaksi (`app/services/redactor.py`), rate limit `slowapi` 10/jam, batas upload 5 MB, disclaimer, `render.yaml`, dan cek riwayat git (bersih) sudah dikerjakan.
 - Deploy **ditunda atas permintaan user**. Alternatif yang sempat dibahas: Vercel (perlu Telegram di-await, upload maks 4 MB, IP dari `x-real-ip`, rate limit/cache memori tidak andal di serverless).
-- `pytest`: 193 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
+- `pytest`: 196 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
 - Repo: github.com/FathanMorgan/Shiden-Project, masih **privat**.
 
 ## Sesi terakhir (2026-12-18)
 
-- Tab **Decode** dikerjakan di branch `fitur-decode` (desain: `docs/superpowers/specs/2026-12-18-decode-design.md`, rencana: `docs/superpowers/plans/2026-12-18-decode.md`). `decoder.py` membuka Base64, hex, dan URL encoding sampai 3 lapis; hasilnya dicek seperti tab Teks. Sandi asli tidak disimpan di hasil (tidak bisa diredaksi). Bahan uji di `Shiden_Testfile/7_decode/`, kunci jawaban di `PANDUAN.md` bagian 6.
+- Tab **Decode** dikerjakan di branch `fitur-decode` (desain: `docs/superpowers/specs/2026-12-18-decode-design.md`, rencana: `docs/superpowers/plans/2026-12-18-decode.md`). `decoder.py` membuka Base64, hex, dan URL encoding sampai 3 lapis; hasilnya dicek seperti tab Teks. Sandi asli tidak disimpan di hasil (tidak bisa diredaksi); sandi lebih dari 3 lapis tetap tersisa di teks hasil. Bahan uji di `Shiden_Testfile/7_decode/`, kunci jawaban di `PANDUAN.md` bagian 6.
 - Cek hash file ke VirusTotal sempat dibahas, lalu ditunda user.
 
 - Cek subdomain dikerjakan di branch `fitur-subdomain` (desain: `docs/superpowers/specs/2026-12-18-subdomain-design.md`, rencana: `docs/superpowers/plans/2026-12-18-subdomain.md`). Ada tiga fitur:

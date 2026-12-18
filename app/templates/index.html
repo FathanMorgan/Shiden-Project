@@ -65,7 +65,7 @@
   <div class="p-4 sm:p-6">
     <div role="tablist" aria-label="{{ t.input_type }}" class="flex gap-1 border-b-4 border-edge">
       {% for key, icon in [("text", "message"), ("link", "link"), ("ip", "server"), ("subdomain", "globe"), ("decode", "code"), ("image", "image"), ("eml", "mail")] %}
-      <!-- Enam label tidak muat dalam satu baris: label teks hanya di tab aktif (mulai sm), tab lain ikon + tooltip. -->
+      <!-- Tujuh label tidak muat dalam satu baris: label teks hanya di tab aktif (mulai sm), tab lain ikon + tooltip. -->
       <button type="button" role="tab" id="tab-{{ key }}" data-tab="{{ key }}" title="{{ t['tab_' ~ key] }}"
               aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}"
               class="tab group -mb-1 flex min-w-0 flex-1 sm:flex-auto items-center justify-center gap-2 border-4 px-0 sm:px-3 py-2 font-display text-base uppercase focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-shiden-light">
