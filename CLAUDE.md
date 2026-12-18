@@ -12,7 +12,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 - Fase 1–5 selesai. Fase 6 sebagian: redaksi (`app/services/redactor.py`), rate limit `slowapi` 10/jam, batas upload 5 MB, disclaimer, `render.yaml`, dan cek riwayat git (bersih) sudah dikerjakan.
 - Deploy **ditunda atas permintaan user**. Alternatif yang sempat dibahas: Vercel (perlu Telegram di-await, upload maks 4 MB, IP dari `x-real-ip`, rate limit/cache memori tidak andal di serverless).
-- `pytest`: 196 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
+- `pytest`: 198 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
 - Repo: github.com/FathanMorgan/Shiden-Project, masih **privat**.
 
 ## Sesi terakhir (2026-12-18)

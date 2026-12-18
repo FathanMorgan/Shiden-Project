@@ -66,3 +66,13 @@ def test_short_word_not_turned_into_garbage():
 
 def test_whitespace_result_rejected():
     assert decode(b64("        "))["steps"] == []
+
+
+def test_hex_per_byte():
+    for s in ("0x48 0x65 0x6c 0x6c 0x6f 0x20 0x77 0x6f 0x72 0x6c 0x64", "0x48,0x65,0x6c,0x6c,0x6f,0x20,0x77,0x6f,0x72,0x6c,0x64"):
+        assert decode(s) == {"steps": ["Hex"], "text": "Hello world"}, s
+
+
+def test_plus_becomes_space_outside_links():
+    assert decode("halo+dunia%21")["text"] == "halo dunia!"
+    assert decode("https%3A%2F%2Fa.xyz%2F%3Fq%3Da+b")["text"] == "https://a.xyz/?q=a+b"  # di link, + bisa tanda plus asli

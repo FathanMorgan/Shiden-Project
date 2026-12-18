@@ -318,9 +318,9 @@ def test_decode_tab(mocked):
 
 
 def test_decode_tab_rejects_plain_text(mocked):
-    for bad in ("halo apa kabar", "  "):
+    for bad, detail in (("halo apa kabar", "Tidak ada encoding yang dikenali"), ("  ", "Input kosong")):
         r = client.post("/api/analyze", data={"kind": "decode", "encoded": bad})
-        assert r.status_code == 400
+        assert r.status_code == 400 and r.json()["detail"] == detail
     assert not mocked["ai"] and not mocked["rep"]
 
 

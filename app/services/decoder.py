@@ -16,14 +16,16 @@ MIN_ASCII = 0.5  # hasil acak dari kata pendek cenderung huruf non-Latin, misaln
 
 
 def _url(s: str) -> bytes | None:
-    return unquote_to_bytes(s) if re.search(r"%[0-9A-Fa-f]{2}", s) else None
+    if not re.search(r"%[0-9A-Fa-f]{2}", s):
+        return None
+    # "+" berarti spasi di teks form, tapi di link bisa tanda plus asli.
+    return unquote_to_bytes(s if s.lower().startswith("http") else s.replace("+", " "))
 
 
 def _hex(s: str) -> bytes | None:
     if s.isdigit():  # tanggal atau nomor seperti 20242025, bukan hex
         return None
-    s = re.sub(r"\s|:|\\x", "", s)
-    s = s[2:] if s.lower().startswith("0x") else s
+    s = re.sub(r"\s|[:,]|\\x|0[xX]", "", s)  # 48 65, 48:65, \x48\x65, 0x48 0x65, 0x48,0x65
     if len(s) % 2 or not re.fullmatch(r"[0-9a-fA-F]{8,}", s):
         return None
     return bytes.fromhex(s)
