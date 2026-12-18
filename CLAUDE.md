@@ -17,7 +17,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 ## Sesi terakhir (2026-12-18)
 
-- Tab **Decode** dikerjakan di branch `fitur-decode` (desain: `docs/superpowers/specs/2026-12-18-decode-design.md`, rencana: `docs/superpowers/plans/2026-12-18-decode.md`). `decoder.py` membuka Base64, hex, dan URL encoding sampai 3 lapis; hasilnya dicek seperti tab Teks. Sandi asli tidak disimpan di hasil (tidak bisa diredaksi); sandi lebih dari 3 lapis tetap tersisa di teks hasil. Bahan uji di `Shiden_Testfile/7_decode/`, kunci jawaban di `PANDUAN.md` bagian 6.
+- Tab **Decode** dikerjakan di branch `fitur-decode` (sudah digabung ke `main`) (desain: `docs/superpowers/specs/2026-12-18-decode-design.md`, rencana: `docs/superpowers/plans/2026-12-18-decode.md`). `decoder.py` membuka Base64, hex, dan URL encoding sampai 3 lapis; hasilnya dicek seperti tab Teks. Sandi asli tidak disimpan di hasil (tidak bisa diredaksi); sandi lebih dari 3 lapis tetap tersisa di teks hasil. Bahan uji di `Shiden_Testfile/7_decode/`, kunci jawaban di `PANDUAN.md` bagian 6.
 - Cek hash file ke VirusTotal sempat dibahas, lalu ditunda user.
 
 - Cek subdomain dikerjakan di branch `fitur-subdomain` (desain: `docs/superpowers/specs/2026-12-18-subdomain-design.md`, rencana: `docs/superpowers/plans/2026-12-18-subdomain.md`). Ada tiga fitur:
@@ -32,7 +32,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 1. **Sisa Fase 6** (lihat ROADMAP): pilih platform dan deploy (Render atau Vercel), lalu repo dibuka publik, lalu Checklist portofolio. Tunggu user memintanya.
 2. **Cek IP + GeoIP** sudah dikerjakan sebelum deploy, atas permintaan user: tab **IP** di form (`kind=ip`, sinyal IP mentah tidak dihitung), `virustotal.check_ips()`, hasil di `reputation["virustotal_ip"]`, bahan uji di `Shiden_Testfile/5_ip/`. Sisa: kota (MaxMind GeoLite2), belum diminta.
-3. **Cek subdomain** sudah digabung ke `main`. **Tab Decode** selesai di branch `fitur-decode`, menunggu digabung ke `main`.
+3. **Cek subdomain** sudah digabung ke `main`. **Tab Decode** sudah digabung ke `main`.
 
 ## Aturan dari user
 
