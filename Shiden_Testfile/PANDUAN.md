@@ -12,6 +12,7 @@ Jangan buka link di folder ini di browser. Cukup tempel ke Shiden.
 | `2_link/` | `daftar_link.txt`, dikelompokkan per hasil yang diharapkan | Tab **Link** dan cek reputasi |
 | `3_screenshot/` | 3 gambar chat: 2 penipuan, 1 normal | Tab **Screenshot** |
 | `4_email/` | 3 file `.eml`: 2 phishing, 1 normal | Tab **Email** |
+| `5_ip/` | `daftar_ip.txt`, `campuran_ip.txt` (aman + berbahaya), dan 3 pesan berisi IP | Tab **IP** dan cek reputasi IP + GeoIP |
 
 ## Yang bisa diuji sekarang (Fase 2)
 
@@ -97,5 +98,64 @@ Perkiraan hasil setelah Fase 4 (bobot skor masih bisa disetel):
 | `01_phishing_bank_lampiran_apk.eml` | Bahaya | SPF dan DMARC gagal, Reply-To beda domain, lampiran `.apk` |
 | `02_phishing_tagihan_softfail.eml` | Waspada atau Bahaya | SPF softfail, DKIM gagal, lampiran `.pdf.exe`, link ke IP |
 | `03_normal_kantor.eml` | Aman | SPF, DKIM, DMARC lolos |
+
+## 4. Cek IP + GeoIP
+
+IP di `5_ip/` yang publik (`8.8.8.8`, `1.1.1.1`, `9.9.9.9`, dan IPv6 `2001:4860:4860::8888`) adalah server DNS milik Google, Cloudflare, dan Quad9. IP itu hanya dipakai sebagai contoh IP publik, bukan server penipu. Pesan di folder ini tetap karangan.
+
+Butuh `VT_API_KEY` di `.env`. Satu cek memakai paling banyak 4 request VirusTotal: maksimal 3 link, sisanya untuk IP. Tunggu sekitar 1 menit di antara cek.
+
+Lewat terminal, tempel isi `daftar_ip.txt` per kelompok:
+
+```powershell
+python -m app.services.reputation "8.8.8.8 1.1.1.1 9.9.9.9"
+python -m app.services.reputation "192.168.1.1 10.0.0.5 127.0.0.1"
+```
+
+Hasilnya ada di `virustotal_ip`. Lewat web, pakai tab **IP** untuk satu atau beberapa IP (maksimal 4), atau tab **Teks** untuk pesan di bawah. Hasilnya tampil di bagian **Alamat IP** di halaman hasil, dan nilai mentahnya di Mode Teknis bagian **VIRUSTOTAL IP**. Di Telegram, hasilnya muncul di bawah baris `- IP:`.
+
+| Kelompok di `daftar_ip.txt` | Hasil yang diharapkan |
+| --- | --- |
+| A. DNS publik | `found: true`, `malicious` 0, ada `asn` dan `as_owner`. `country` bisa kosong (`1.1.1.1` dan `9.9.9.9` tidak punya negara di VirusTotal). ASN: 15169 (Google), 13335 (Cloudflare), 19281 (Quad9) |
+| B. Bentuk samaran | Semua terbaca sebagai `8.8.8.8` (`hxxp://1[.]1[.]1[.]1` terbaca `1.1.1.1`), hasil VT sama dengan kelompok A. Cek kedua untuk IP yang sama diambil dari cache, tanpa request baru |
+| C. IPv6 | Terbaca sebagai `2001:4860:4860::8888`. Catat hasil VT-nya, karena dukungan IPv6 di VirusTotal belum diuji |
+| D. Privat/khusus | `private: true`, tampil "IP privat/khusus, tidak dicek", dan **tidak** ada request ke VirusTotal |
+| E. IP berbahaya | Lihat `campuran_ip.txt` dan kunci jawabannya di bawah |
+
+### IP campuran (`campuran_ip.txt`)
+
+Tempel satu baris grup ke tab **IP**. IP berbahaya berasal dari daftar blokir publik: abuse.ch Feodo Tracker, Emerging Threats, dan CINS Army. Jangan membuka, mem-ping, atau menghubungkan apa pun ke IP itu.
+
+Kunci jawaban, hasil VirusTotal asli pada 18 Des 2026 (dari 92 engine):
+
+| IP | Grup | Status | VT malicious | Negara · ASN · pemilik |
+| --- | --- | --- | --- | --- |
+| `8.8.8.8` | 1 | Aman (DNS Google) | 0 | US · AS15169 Google LLC |
+| `185.87.121.27` | 1 | Berbahaya | 12 | TR · AS153810 MDN TECHNOLOGY LTD |
+| `1.1.1.1` | 1 | Aman (DNS Cloudflare) | 0 | negara kosong · AS13335 Cloudflare, Inc. |
+| `193.47.62.149` | 1 | Berbahaya | 15 | BG · AS216014 BestDC Limited |
+| `162.243.103.246` | 2 | Berbahaya (C2 Emotet, Feodo Tracker) | 14 | US · AS14061 DigitalOcean, LLC |
+| `9.9.9.9` | 2 | Aman (DNS Quad9) | 0 (1 suspicious) | negara kosong · AS19281 Quad9 |
+| `167.71.8.90` | 2 | Berbahaya | 10 | NL · AS14061 DigitalOcean, LLC |
+| `192.168.1.1` | 2 | Privat, tidak dikirim ke VT | - | - |
+| `139.59.94.63` | 2 | Berbahaya | 7 | IN · AS14061 DigitalOcean, LLC |
+| `50.16.16.211` | 3 | Berbahaya (C2 QakBot, Feodo Tracker) | 3 | US · AS14618 Amazon.com, Inc. |
+| `208.67.222.222` | 3 | Kasus sulit: DNS OpenDNS yang asli, tapi ditandai 1 engine | 1 | US · AS36692 Cisco OpenDNS, LLC |
+| `1.145.6.181` | 3 | Berbahaya | 3 | AU · AS1221 Telstra Limited |
+| `193.47.62.152` | 3 | Berbahaya | 14 | BG · AS216014 BestDC Limited |
+
+Label satu grup ditentukan IP terburuk di dalamnya. Ketiga grup berisi IP dengan 3 engine atau lebih, jadi masing-masing mendapat +35 dari VirusTotal dan berlabel Waspada atau Bahaya, tergantung penilaian AI. Untuk label per IP, tempel satu IP saja: IP aman seharusnya Aman, `208.67.222.222` mendapat +15 (masih Aman kalau AI menilai rendah), dan IP berbahaya mendapat +35.
+
+Daftar blokir berubah setiap hari, dan IP cloud (DigitalOcean, Amazon) bisa berpindah pemilik. Kalau angka VT sudah berbeda dari tabel, itu wajar. Ganti IP yang sudah bersih dengan IP baru dari daftar yang sama.
+
+Pesan uji:
+
+| File | IP yang ditemukan | Yang dicek |
+| --- | --- | --- |
+| `01_penipuan_link_ip_desimal.txt` | Link `http://134744072/klaim` terbaca `http://8.8.8.8/klaim`, IP `8.8.8.8` | VT link dan VT IP. Perkiraan label Waspada atau Bahaya (AI + IP mentah) |
+| `02_normal_router_ip_privat.txt` | `192.168.1.1` dan `8.8.8.8` | Hanya `8.8.8.8` yang dikirim ke VT. Perkiraan skor 20 (Aman): sinyal IP mentah +20 tetap muncul walaupun pesannya normal |
+| `03_kuota_banyak_link_dan_ip.txt` | 3 link, IP `1.1.1.1` dan `9.9.9.9` | 3 link + 1 IP (`1.1.1.1`) = 4 request. `9.9.9.9` tidak dicek karena kuota per cek habis |
+
+Kota belum ditampilkan, karena VirusTotal hanya memberi negara, ASN, dan pemilik jaringan.
 
 Catat setiap hasil yang meleset dari tabel ini. Itu bahan untuk menyetel bobot skor dan untuk cerita "satu kasus yang hasilnya salah lalu diperbaiki" di roadmap.

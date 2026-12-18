@@ -64,7 +64,7 @@
 
   <div class="p-4 sm:p-6">
     <div role="tablist" aria-label="{{ t.input_type }}" class="flex gap-1 border-b-4 border-edge">
-      {% for key, icon in [("text", "message"), ("link", "link"), ("image", "image"), ("eml", "mail")] %}
+      {% for key, icon in [("text", "message"), ("link", "link"), ("ip", "server"), ("image", "image"), ("eml", "mail")] %}
       <button type="button" role="tab" id="tab-{{ key }}" data-tab="{{ key }}"
               aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}"
               class="tab -mb-1 flex flex-1 sm:flex-none items-center justify-center gap-2 border-4 px-3 py-2 font-display text-base uppercase focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-shiden-light">
@@ -88,6 +88,14 @@
                class="field mt-2 w-full rounded-none border-4 border-edge bg-void p-4 font-mono text-xl text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
                placeholder="{{ t.link_placeholder }}">
         <p class="mt-2 text-ink-muted">{{ t.link_hint }}</p>
+      </section>
+
+      <section role="tabpanel" id="panel-ip" aria-labelledby="tab-ip" data-panel="ip" hidden>
+        <label for="in-ip" class="block font-display uppercase text-ink-muted">{{ t.ip_label }}</label>
+        <input id="in-ip" name="ip" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" required
+               class="field mt-2 w-full rounded-none border-4 border-edge bg-void p-4 font-mono text-xl text-ink placeholder:text-ink-muted focus:border-shiden-light focus:outline-none"
+               placeholder="{{ t.ip_placeholder }}">
+        <p class="mt-2 text-ink-muted">{{ t.ip_hint }}</p>
       </section>
 
       {% for key, icon, accept, hint in [

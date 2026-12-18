@@ -51,6 +51,19 @@ def test_message_format():
     assert "https://" not in msg and "nikah.xyz" not in msg and "198.51" not in msg
 
 
+
+def test_message_ip_reputation_and_geo():
+    rep = {**RESULT["reputation"], "virustotal_ip": [
+        {"ip": "203.0.113.9", "found": True, "malicious": 3, "total": 94, "country": "ID", "asn": 7713, "as_owner": "Telkom.net"},
+        {"ip": "8.8.4.4", "found": False},
+    ]}
+    r = {**RESULT, "iocs": {"urls": ["http://203.0.113.9/x"], "domains": [], "ips": ["203.0.113.9", "8.8.4.4", "10.0.0.1"]}, "reputation": rep}
+    lines = notifier.format_message(r).splitlines()
+    assert "- IP: 203[.]0[.]113[.]9" in lines and "  VT 3/94 · ID · AS7713 Telkom[.]net" in lines  # IP host link tetap dapat GeoIP
+    assert "- IP: 8[.]8[.]4[.]4" in lines and "  VT belum ada data" in lines
+    assert "- IP: 10[.]0[.]0[.]1" in lines
+
+
 def test_message_email_and_ai_error():
     r = {
         **RESULT,

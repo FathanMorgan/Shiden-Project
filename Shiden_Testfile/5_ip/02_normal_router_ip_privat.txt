@@ -1,0 +1,2 @@
+Mas, WiFi rumah tadi mati. Aku sudah restart lewat halaman router di 192.168.1.1, sekarang sudah nyala lagi.
+Kalau nanti lambat, coba ganti DNS laptop ke 8.8.8.8 ya.

@@ -1,0 +1,29 @@
+# Daftar IP untuk uji cek IP + GeoIP (tab Link/Teks, atau perintah reputation)
+# Jangan dibuka di browser dan jangan di-ping. Cukup ditempel ke Shiden.
+# Satu cek memakai paling banyak 4 request VirusTotal. Tunggu sekitar 1 menit di antara cek.
+
+## A. IP publik layanan DNS terkenal, seharusnya bersih (found: true, ada negara dan ASN)
+8.8.8.8
+1.1.1.1
+9.9.9.9
+
+## B. Bentuk samaran dari 8.8.8.8 (Shiden harus membacanya sebagai 8.8.8.8, seperti browser)
+http://134744072/klaim
+http://0x08080808/login
+http://0010.0010.0010.0010/akun
+http://8.8.2056/hadiah
+8[.]8[.]8[.]8
+hxxp://1[.]1[.]1[.]1/panel
+
+## C. IPv6 (DNS Google)
+http://[2001:4860:4860::8888]/cek
+
+## D. IP privat atau khusus, tidak boleh dikirim ke VirusTotal
+192.168.1.1
+10.0.0.5
+127.0.0.1
+100.64.0.1
+198.51.100.23
+203.0.113.77
+
+## E. IP berbahaya: lihat campuran_ip.txt (aman dan berbahaya diacak)

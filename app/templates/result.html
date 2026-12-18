@@ -79,6 +79,17 @@
       </ol>
     </div>
 
+    {% if rep.virustotal_ip %}
+    <div>
+      <h2 class="font-display text-base uppercase text-ink-muted">{{ t.ip_title }}</h2>
+      <ul class="mt-2 space-y-2 font-mono text-xl leading-6">
+        {% for v in rep.virustotal_ip %}
+        <li class="break-all">{{ v.ip | defang }}: {% if v.malicious is defined %}{{ v.malicious }}/{{ v.total }} malicious{% if v.country %} · {{ v.country }}{% endif %}{% if v.asn %} · AS{{ v.asn }} {{ v.as_owner }}{% endif %}{% elif v.found == false %}{{ t.ip_no_data }}{% elif v.private %}{{ t.ip_private }}{% else %}{{ v.error }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
     {% if rep.safebrowsing.matches is defined and r.iocs.urls %}
     <p class="text-ink-muted">Advisory provided by Google</p>
     {% endif %}
@@ -134,6 +145,7 @@
     {% set gsb = rep.safebrowsing %}
     {% set checks = [
       ("VIRUSTOTAL", rep.virustotal),
+      ("VIRUSTOTAL IP", rep.virustotal_ip or []),
       ("SAFE BROWSING", gsb),
       ("WHOIS", rep.domain_age),
       ("AI", ai),
@@ -144,6 +156,8 @@
       <p class="break-all">
         {% if name == "VIRUSTOTAL" %}
           {% for v in raw %}{{ v.url | defang | mid }}: {% if v.malicious is defined %}{{ v.malicious }}/{{ v.total }} malicious{% elif v.found == false %}{{ t.not_found }}{% else %}{{ v.error }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
+        {% elif name == "VIRUSTOTAL IP" %}
+          {% for v in raw %}{{ v.ip | defang }}: {% if v.malicious is defined %}{{ v.malicious }}/{{ v.total }} malicious{% if v.country %} · {{ v.country }}{% endif %}{% if v.asn %} · AS{{ v.asn }} {{ v.as_owner }}{% endif %}{% elif v.found == false %}{{ t.ip_no_data }}{% elif v.private %}{{ t.ip_private }}{% else %}{{ v.error }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}-{% endfor %}
         {% elif name == "SAFE BROWSING" %}
           {% if raw.error %}{{ raw.error }}{% elif raw.matches %}{% for u, types in raw.matches.items() %}{{ u | defang | mid }}: {{ types | join(", ") }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% elif r.iocs.urls %}{{ t.no_match }}{% else %}-{% endif %}
         {% elif name == "WHOIS" %}

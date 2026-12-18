@@ -125,6 +125,86 @@ def test_domain_age(monkeypatch):
     assert "error" in res[1] and "error" in res[2]
 
 
+# --- VirusTotal IP + GeoIP ---
+
+
+def vt_ip_ok(malicious=0):
+    attrs = {
+        "last_analysis_stats": {"malicious": malicious, "suspicious": 0, "harmless": 60, "undetected": 30},
+        "country": "US",
+        "asn": 15169,
+        "as_owner": "GOOGLE",
+    }
+    return httpx.Response(200, json={"data": {"attributes": attrs}})
+
+
+def test_vt_ip_reputation_and_geo():
+    seen = []
+
+    def handler(req):
+        seen.append(req)
+        return vt_ip_ok(malicious=4)
+
+    [res] = asyncio.run(virustotal.check_ips(["8.8.8.8"], client=mock_client(handler)))
+    assert res == {"ip": "8.8.8.8", "found": True, "malicious": 4, "suspicious": 0, "total": 94, "country": "US", "asn": 15169, "as_owner": "GOOGLE"}
+    assert seen[0].url.path == "/api/v3/ip_addresses/8.8.8.8" and seen[0].headers["x-apikey"] == "vt-test"
+
+
+def test_vt_ip_not_found_is_cached():
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        return httpx.Response(404)
+
+    for _ in range(2):
+        assert asyncio.run(virustotal.check_ips(["9.9.9.9"], client=mock_client(handler))) == [{"ip": "9.9.9.9", "found": False}]
+    assert len(calls) == 1  # 404 ikut di-cache 1 jam
+
+
+def test_vt_ip_private_skipped_and_limit():
+    calls = []
+
+    def handler(req):
+        calls.append(req.url.path.rsplit("/", 1)[1])
+        return vt_ip_ok()
+
+    ips = ["192.168.1.1", "8.8.8.8", "127.0.0.1", "1.1.1.1", "198.51.100.23", "9.9.9.9"]
+    res = asyncio.run(virustotal.check_ips(ips, limit=2, client=mock_client(handler)))
+    assert calls == ["8.8.8.8", "1.1.1.1"]  # IP privat/dokumentasi tidak dikirim, IP publik ke-3 melewati kuota
+    assert [r["ip"] for r in res if r.get("private")] == ["192.168.1.1", "127.0.0.1", "198.51.100.23"]
+    assert "9.9.9.9" not in [r["ip"] for r in res]
+
+
+def test_vt_ip_without_key_and_quota(monkeypatch):
+    res = asyncio.run(virustotal.check_ips(["8.8.8.8"], client=mock_client(lambda r: httpx.Response(429))))
+    assert res == [{"ip": "8.8.8.8", "error": "VirusTotal status 429"}] and "8.8.8.8" not in virustotal._cache
+    monkeypatch.setattr(settings, "vt_api_key", SecretStr(""))
+    assert asyncio.run(virustotal.check_ips(["8.8.8.8", "10.0.0.1"])) == [
+        {"ip": "8.8.8.8", "error": "VT_API_KEY belum diisi"},
+        {"ip": "10.0.0.1", "private": True},
+    ]
+
+
+def test_check_all_ip_budget(monkeypatch):
+    seen = {}
+
+    async def vt_ip(ips, limit):
+        seen["limit"] = limit
+        return [{"ip": ip} for ip in ips[:limit]]
+
+    async def noop(x):
+        return []
+
+    monkeypatch.setattr(virustotal, "check_urls", noop)
+    monkeypatch.setattr(virustotal, "check_ips", vt_ip)
+    monkeypatch.setattr(safebrowsing, "check_urls", noop)
+    monkeypatch.setattr(domain_age, "check_domains", noop)
+    iocs = {"urls": ["a.com", "b.com", "c.com", "d.com"], "domains": [], "ips": ["8.8.8.8", "1.1.1.1"]}
+    res = asyncio.run(reputation.check_all(iocs))
+    assert seen["limit"] == 1 and res["virustotal_ip"] == [{"ip": "8.8.8.8"}]  # 3 URL + 1 IP = 4 request
+
+
 # --- Gabungan ---
 
 

@@ -58,6 +58,7 @@ async def analyze(
     kind: str = Form("text"),
     text: str = Form(""),
     url: str = Form(""),
+    ip: str = Form(""),
     image: UploadFile | None = File(None),
     eml: UploadFile | None = File(None),
 ):
@@ -65,12 +66,14 @@ async def analyze(
     inp: dict = {"kind": kind}
     email = None
 
-    if kind in ("text", "link"):
-        content = (text if kind == "text" else url).strip()
+    if kind in ("text", "link", "ip"):
+        content = {"text": text, "link": url, "ip": ip}[kind].strip()
         if not content:
             raise HTTPException(400, "Input kosong")
         inp["text"] = content
         iocs = extract(content)
+        if kind == "ip" and not iocs["ips"]:
+            raise HTTPException(400, STRINGS[lang]["ip_none"])
         ai, rep = await asyncio.gather(ai_analyzer.analyze(redact(content), lang=lang), reputation.check_all(iocs))
     elif kind == "image":
         data = await _read(image) if image else b""
@@ -105,7 +108,8 @@ async def analyze(
         "ai": ai,
         "email": email,
         **score(
-            iocs,
+            # Di tab IP, "memakai IP mentah" bukan sinyal: yang dicek memang IP.
+            {**iocs, "ips": []} if kind == "ip" else iocs,
             rep,
             ai_risk=ai.get("risk_level"),
             attachments=[a["filename"] for a in (email or {}).get("attachments", [])],

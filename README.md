@@ -11,6 +11,7 @@ Tempel pesan, link, screenshot chat, atau email yang mencurigakan, lalu dapatkan
 - **Empat jenis input**: teks pesan, link, screenshot chat (PNG/JPG), dan file email `.eml`.
 - **Ekstraksi IOC**: URL, domain, IP (termasuk bentuk desimal, hex, oktal, IPv6), dan hash lampiran email.
 - **Cek reputasi**: VirusTotal, Google Safe Browsing, dan umur domain lewat WHOIS, dijalankan bersamaan.
+- **Cek IP + GeoIP**: reputasi IP di VirusTotal, plus negara, ASN, dan pemilik jaringan. IP privat tidak dikirim ke VirusTotal.
 - **Analisis AI**: Gemini menilai pola penipuan, menulis alasan dan saran tindakan, serta membaca URL dari screenshot.
 - **Skor 0–100** dari gabungan semua sinyal, dipetakan ke label Aman / Waspada / Bahaya.
 - **Halaman hasil** bergaya pixel art: label, bar skor, ringkasan AI, alasan, saran, dan **Mode Teknis** berisi IOC, hasil mentah tiap pengecekan, dan rincian poin skor.
@@ -101,7 +102,7 @@ venv\Scripts\activate
 uvicorn app.main:app --reload
 ```
 
-Tunggu sampai muncul `Uvicorn running on http://127.0.0.1:8000`, lalu buka **http://127.0.0.1:8000** di browser. Pilih bahasa, pilih tab **Teks / Link / Screenshot / Email**, isi, lalu klik **Periksa**.
+Tunggu sampai muncul `Uvicorn running on http://127.0.0.1:8000`, lalu buka **http://127.0.0.1:8000** di browser. Pilih bahasa, pilih tab **Teks / Link / IP / Screenshot / Email**, isi, lalu klik **Periksa**.
 
 Biarkan jendela PowerShell tetap terbuka selama web dipakai. Tekan `Ctrl+C` untuk mematikan server.
 

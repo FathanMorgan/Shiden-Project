@@ -22,7 +22,8 @@ def score(
     ai_risk: "tinggi" | "sedang" | "rendah" | None (AI tidak dijalankan).
     Kembalikan {"score", "label", "signals": [{"signal", "points"}]}; tiap sinyal dihitung sekali.
     """
-    vt_max = max((r.get("malicious", 0) for r in reputation.get("virustotal", [])), default=0)
+    vt = [*reputation.get("virustotal", []), *reputation.get("virustotal_ip", [])]
+    vt_max = max((r.get("malicious", 0) for r in vt), default=0)
     checks = [
         (bool(reputation.get("safebrowsing", {}).get("matches")), "URL ada di daftar Google Safe Browsing", 40),
         (vt_max >= 3, "VirusTotal: 3 engine atau lebih menandai malicious", 35),

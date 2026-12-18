@@ -112,7 +112,7 @@ shiden/
 │   │   └── scam_analysis.txt  # prompt AI, dipisah dari kode
 │   ├── templates/
 │   │   ├── base.html
-│   │   ├── index.html       # form input dengan tab Teks / Link / Screenshot / Email
+│   │   ├── index.html       # form input dengan tab Teks / Link / IP / Screenshot / Email
 │   │   └── result.html      # label, alasan, saran, Mode Teknis (bisa dibuka-tutup)
 │   └── static/
 │       ├── app.js           # loading state, preview gambar, toggle Mode Teknis
@@ -271,11 +271,11 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 ### Rencana berikutnya: Cek IP + GeoIP
 
-Belum dijadwalkan. Dikerjakan setelah Fase 6.
+Dikerjakan atas permintaan user sebelum deploy Fase 6. IP privat atau khusus tidak dikirim ke VirusTotal, dan hasil malicious pada IP ikut dihitung di sinyal VirusTotal.
 
-- [ ] Cek reputasi IP lewat VirusTotal `GET /api/v3/ip_addresses/{ip}`: tampilkan apakah IP sudah pernah dicek VirusTotal (404 = belum ada data) dan jumlah engine yang menandai malicious
-- [ ] GeoIP: tampilkan lokasi IP. Negara, ASN, dan pemilik jaringan sudah ada di respons VirusTotal. Untuk kota, perlu sumber tambahan, misalnya database lokal MaxMind GeoLite2
-- [ ] Pakai klien dan cache 1 jam di `virustotal.py`, dan hitung ke batas 4 request per menit bersama cek URL
+- [x] Cek reputasi IP lewat VirusTotal `GET /api/v3/ip_addresses/{ip}`: tampilkan apakah IP sudah pernah dicek VirusTotal (404 = belum ada data) dan jumlah engine yang menandai malicious
+- [ ] GeoIP: tampilkan lokasi IP. Negara, ASN, dan pemilik jaringan sudah ada di respons VirusTotal (sudah tampil). Untuk kota, perlu sumber tambahan, misalnya database lokal MaxMind GeoLite2 (belum)
+- [x] Pakai klien dan cache 1 jam di `virustotal.py`, dan hitung ke batas 4 request per menit bersama cek URL
 
 ## Keamanan dan privasi
 

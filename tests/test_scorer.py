@@ -87,3 +87,9 @@ def test_label_edges():
     young = {**sb, "domain_age": [{"domain": "a.xyz", "age_days": 1}]}
     assert score(NO_IOC, young)["label"] == "Waspada"  # 55
     assert score(NO_IOC, sb, attachments=["a.apk"])["label"] == "Bahaya"  # 60
+
+
+def test_virustotal_ip_counts_as_virustotal_signal():
+    rep = {"virustotal": [{"malicious": 0}], "virustotal_ip": [{"ip": "8.8.8.8", "malicious": 5}]}
+    res = score(extract("buka 8.8.8.8"), rep)
+    assert {"signal": "VirusTotal: 3 engine atau lebih menandai malicious", "points": 35} in res["signals"]

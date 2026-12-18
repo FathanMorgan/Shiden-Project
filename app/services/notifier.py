@@ -22,7 +22,7 @@ API = "https://api.telegram.org/bot{token}/{method}"
 MAX_LEN = 4096
 KANJI = {"Aman": "安全", "Waspada": "注意", "Bahaya": "危険"}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
-KINDS = {"text": "teks", "link": "link", "image": "screenshot", "eml": "email"}
+KINDS = {"text": "teks", "link": "link", "ip": "IP", "image": "screenshot", "eml": "email"}
 
 
 def defang(value: str) -> str:
@@ -51,6 +51,15 @@ def _url_line(url: str, rep: dict) -> str:
     return " · ".join(parts)
 
 
+def _ip_line(ip: str, rep: dict) -> str:
+    """VT + GeoIP satu IP, misalnya "VT 3/94 · ID · AS7713 Telkom". Kosong kalau tidak ada yang bisa ditampilkan."""
+    vt = next((v for v in rep.get("virustotal_ip", []) if v.get("ip") == ip), {})
+    if "malicious" in vt:
+        geo = [vt.get("country", ""), f"AS{vt['asn']} {vt.get('as_owner', '')}".strip() if vt.get("asn") else ""]
+        return " · ".join(filter(None, [f"VT {vt['malicious']}/{vt['total']}", *geo]))
+    return "VT belum ada data" if vt.get("found") is False else ""
+
+
 def format_message(r: dict) -> str:
     """Ringkasan Telegram sesuai contoh di docs/ROADMAP.md, maksimal 4096 karakter."""
     t = datetime.fromisoformat(r["time"])
@@ -69,7 +78,13 @@ def format_message(r: dict) -> str:
         if url in checked:
             lines.append(f"  {_url_line(url, r['reputation'])}")
     url_hosts = {_host(u) for u in iocs["urls"]}
-    lines += [f"- IP: {defang(ip)}" for ip in iocs["ips"] if ip not in url_hosts]
+    for ip in iocs["ips"]:
+        info = _ip_line(ip, r["reputation"])
+        if ip in url_hosts and not info:
+            continue  # IP sudah tampil sebagai host link di atas
+        lines.append(f"- IP: {defang(ip)}")
+        if info:
+            lines.append(f"  {defang_text(info)}")  # nama pemilik jaringan bisa berupa domain
     for a in (r.get("email") or {}).get("attachments", []):
         lines.append(f"- File: {defang_text(a['filename'])} (SHA-256 {a['sha256'][:4]}…)")
     if len(lines) == start:

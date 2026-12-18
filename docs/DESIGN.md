@@ -141,7 +141,7 @@ Catatan: `clip-path` memotong `box-shadow` di luar elemen, jadi `.px-glow` dipas
 Satu set saja: [Pixelarticons](https://github.com/halfmage/pixelarticons) (lisensi MIT, gratis, grid 24×24). SVG yang dipakai disalin ke `app/static/icons/` beserta file `LICENSE`-nya, lalu disisipkan inline supaya warnanya ikut `currentColor`.
 
 - Ukuran hanya 24 px atau 48 px (kelipatan bulat dari grid aslinya), dengan kelas `.px-art`.
-- Ikon yang dipakai: `zap` (logo dan loading), `message` (tab Teks), `link` (tab Link), `image` (tab Screenshot), `mail` (tab Email), `check` (Aman), `warning-diamond` (Waspada), `close` (Bahaya), `chevron-down` / `chevron-up` (Mode Teknis), `copy` (salin IOC), `arrow-left` (tombol Kembali).
+- Ikon yang dipakai: `zap` (logo dan loading), `message` (tab Teks), `link` (tab Link), `server` (tab IP), `image` (tab Screenshot), `mail` (tab Email), `check` (Aman), `warning-diamond` (Waspada), `close` (Bahaya), `chevron-down` / `chevron-up` (Mode Teknis), `copy` (salin IOC), `arrow-left` (tombol Kembali).
 
 ## Unsur Jepang (sedikit saja)
 
@@ -196,7 +196,7 @@ Semua animasi memakai `steps()` supaya bergerak per frame seperti pixel art, buk
 - Satu kolom di tengah, lebar maksimal `max-w-2xl`, nyaman dibuka di HP.
 - **Layar pembuka**: lihat bagian Layar pembuka. Header, kartu, dan footer baru tampil setelah tombol mulai ditekan.
 - **Header**: ikon `zap` + logo SHIDEN 紫電 di kiri, tagline Pixelify Sans 16 px teks sekunder di bawahnya: *"Lihat wujud asli sebuah pesan sebelum kamu klik."* Watermark kanji vertikal di kanan.
-- **Kartu input**: jendela pixel `PERIKSA PESAN` dengan tab Teks / Link / Screenshot / Email, area input, tombol utama "Periksa".
+- **Kartu input**: jendela pixel `PERIKSA PESAN` dengan tab Teks / Link / IP / Screenshot / Email, area input, tombol utama "Periksa".
 - **Kartu hasil**: jendela pixel `HASIL` berisi label status, bar skor bersegmen, ringkasan AI, daftar alasan, dan saran tindakan.
 - **Mode Teknis**: di bawah kartu hasil, tertutup secara default.
 - **Footer**: disclaimer singkat dan atribusi sumber data, teks sekunder 16 px.

@@ -1,0 +1,14 @@
+# Daftar IP campuran: aman dan berbahaya diacak. Kunci jawaban ada di PANDUAN.md bagian 4.
+# Tempel SATU BARIS per cek ke tab IP. Kolom IP hanya satu baris, jadi IP dalam satu grup dipisah spasi.
+# Satu cek maksimal 4 IP publik (IP privat tidak dihitung). Tunggu sekitar 1 menit di antara cek.
+# IP berbahaya diambil dari daftar blokir publik (abuse.ch Feodo Tracker, Emerging Threats, CINS Army)
+# dan dicek ke VirusTotal pada 18 Des 2026. Jangan buka, ping, atau hubungkan apa pun ke IP ini.
+
+## Grup 1
+8.8.8.8 185.87.121.27 1.1.1.1 193.47.62.149
+
+## Grup 2
+162.243.103.246 9.9.9.9 167.71.8.90 192.168.1.1 139.59.94.63
+
+## Grup 3
+50.16.16.211 208.67.222.222 1.145.6.181 193.47.62.152
