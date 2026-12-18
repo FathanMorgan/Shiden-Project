@@ -171,7 +171,7 @@ Deteksi brand tidak butuh API key. Reputasi host butuh `VT_API_KEY` dan memakai 
 
 | File | Yang diharapkan |
 | --- | --- |
-| `01_penipuan_brand_subdomain.txt` | Bagian **Nama brand di subdomain**: "Nama BCA dipakai di subdomain verifikasi-akun[.]xyz, yang bukan domain resmi BCA". Sinyal +25. Bagian **Reputasi host** berisi `login.bca.co.id.verifikasi-akun.xyz` (biasanya "tidak ditemukan" di VirusTotal, karena domainnya karangan) |
+| `01_penipuan_brand_subdomain.txt` | Bagian **Nama brand di subdomain**: "Nama BCA dipakai di subdomain verifikasi-akun[.]xyz, yang bukan domain resmi BCA". Sinyal +30, jadi minimal berlabel Waspada. Bagian **Reputasi host** berisi `login.bca.co.id.verifikasi-akun.xyz` (biasanya "tidak ditemukan" di VirusTotal, karena domainnya karangan) |
 | `02_normal_subdomain_resmi.txt` | Tidak ada peringatan brand. `docs.google.com` dan `m.klikbca.com` adalah subdomain domain resmi. Reputasi host untuk keduanya seharusnya 0 malicious |
 | `03_brand_di_domain_induk.txt` | Tidak ada peringatan brand, karena "bca" ada di domain induk, bukan di subdomain. Kasus ini memang di luar cakupan fitur. Tidak ada cek reputasi host, karena link tidak punya subdomain |
 
@@ -183,6 +183,7 @@ Tab ini tidak memakai AI. Daftar diambil dari log sertifikat crt.sh, ditambah WH
 | --- | --- |
 | A. Domain resmi | Daftar subdomain, terbaru di atas, beserta tanggal sertifikat pertama. Domain besar bisa punya ratusan subdomain: yang tampil 100 terbaru, dan total ditulis di atas daftar. Tidak ada tanda "memakai nama ..." karena domainnya resmi |
 | B. Bentuk lain | Semua terbaca sebagai `klikbca.com`. Cek kedua dalam 1 jam diambil dari cache |
+| D. Domain karangan | crt.sh tidak punya data untuk `verifikasi-akun.xyz` (daftar kosong), tapi host yang diketik tetap dicek: "Nama BCA dipakai di subdomain verifikasi-akun[.]xyz", skor 30, label **Waspada** |
 | C. Ditolak | Error "Tidak ada domain yang valid", tanpa request ke crt.sh |
 
 Jumlah subdomain berubah setiap ada sertifikat baru, jadi angka tidak dicatat di sini.

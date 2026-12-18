@@ -176,7 +176,7 @@ Di prompt, pesan pengguna dibungkus sebagai data (misalnya di antara tag `<pesan
 | Link atau alamat memakai IP mentah (termasuk bentuk desimal, hex, oktal, IPv6), bukan nama domain | +20 |
 | Umur domain di bawah 30 hari | +15 |
 | Email gagal SPF, DKIM, atau DMARC | +10 |
-| Nama brand dipakai di subdomain domain lain (misalnya `bca.co.id.akun-aman.xyz`) | +25 |
+| Nama brand dipakai di subdomain domain lain (misalnya `bca.co.id.akun-aman.xyz`) | +30 |
 
 Skor dibatasi maksimal 100. Label: 0–29 Aman, 30–59 Waspada, 60–100 Bahaya. Bobot boleh disetel ulang setelah diuji dengan sampel.
 
@@ -282,7 +282,7 @@ Dikerjakan atas permintaan user sebelum deploy Fase 6. IP privat atau khusus tid
 
 Dikerjakan atas permintaan user sebelum deploy Fase 6. Desain: [superpowers/specs/2026-12-18-subdomain-design.md](superpowers/specs/2026-12-18-subdomain-design.md).
 
-- [x] Deteksi nama brand (bank, e-wallet, marketplace, kurir, layanan global) di subdomain domain lain (`brand_check.py`), sinyal +25
+- [x] Deteksi nama brand (bank, e-wallet, marketplace, kurir, layanan global) di subdomain domain lain (`brand_check.py`), sinyal +30 (awalnya +25, dinaikkan supaya sendirian sudah Waspada)
 - [x] Reputasi host subdomain lewat VirusTotal `GET /api/v3/domains/{host}`, memakai sisa kuota setelah URL dan IP
 - [x] Tab **Subdomain**: daftar subdomain dari log sertifikat crt.sh, ditambah WHOIS dan VirusTotal domain induk, tanpa AI
 

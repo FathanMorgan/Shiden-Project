@@ -98,7 +98,7 @@ def test_virustotal_ip_counts_as_virustotal_signal():
 def test_brand_in_subdomain_signal():
     hit = [{"host": "bca.co.id.akun-aman.xyz", "brand": "BCA", "registered": "akun-aman.xyz"}]
     r = score(NO_IOC, CLEAN, impersonation=hit * 2)
-    assert points(r) == {"Nama brand dipakai di subdomain domain lain": 25} and r["label"] == "Aman"
+    assert points(r) == {"Nama brand dipakai di subdomain domain lain": 30} and r["label"] == "Waspada"
 
 
 def test_virustotal_domain_counts_as_virustotal_signal():

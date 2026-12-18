@@ -18,7 +18,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 ## Sesi terakhir (2026-12-18)
 
 - Cek subdomain dikerjakan di branch `fitur-subdomain` (desain: `docs/superpowers/specs/2026-12-18-subdomain-design.md`, rencana: `docs/superpowers/plans/2026-12-18-subdomain.md`). Ada tiga fitur:
-  - Deteksi brand di subdomain (`brand_check.py`, +25).
+  - Deteksi brand di subdomain (`brand_check.py`, +30; di tab Subdomain host yang diketik ikut dicek).
   - Reputasi host di VirusTotal (`check_domains`, sisa kuota setelah URL dan IP).
   - Tab **Subdomain** (`subdomains.py`, crt.sh, tanpa AI).
 - crt.sh sering lambat (sampai 20 detik) atau membalas 502. Error ditampilkan rapi, dan error tidak di-cache.

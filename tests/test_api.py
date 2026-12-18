@@ -246,11 +246,22 @@ def test_subdomain_tab(mocked, sub_rep):
     assert not mocked["ai"] and not mocked["rep"]  # Gemini dan check_all tidak dipanggil
     assert "mail[.]akun-aman[.]xyz" in r.text and "2026-11-02" in r.text
     assert "2 ditemukan, sumber crt.sh" in r.text and "memakai nama BCA" in r.text
-    assert 'aria-valuenow="25"' in r.text  # hanya sinyal brand
+    assert 'aria-valuenow="30"' in r.text  # hanya sinyal brand
     assert "Tab Subdomain tidak memakai AI" in r.text
     sent = mocked["sent"][0]
     assert sent["input"] == {"kind": "subdomain", "text": "akun-aman.xyz"}
     assert sent["impersonation"][0]["brand"] == "BCA"
+
+
+def test_subdomain_tab_checks_typed_host(mocked, monkeypatch):
+    # Domain karangan: crt.sh tidak punya data, tapi host yang diketik tetap memakai nama BCA.
+    async def fake(domain):
+        return {**CLEAN, "virustotal_domain": [], "crtsh": {"domain": domain, "total": 0, "names": [], "flagged": []}}
+
+    monkeypatch.setattr(reputation, "check_subdomains", fake)
+    r = client.post("/api/analyze", data={"kind": "subdomain", "domain": "login.bca.co.id.verifikasi-akun.xyz"})
+    assert "Nama BCA dipakai di subdomain verifikasi-akun[.]xyz" in r.text
+    assert 'aria-valuenow="30"' in r.text and mocked["sent"][0]["impersonation"][0]["brand"] == "BCA"
 
 
 def test_subdomain_tab_rejects_invalid(mocked, sub_rep):

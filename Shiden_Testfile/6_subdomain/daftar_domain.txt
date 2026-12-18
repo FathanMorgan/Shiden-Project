@@ -9,6 +9,9 @@ https://m.klikbca.com/login
 *.klikbca.com
 KLIKBCA.COM.
 
+# D. Domain karangan dengan nama brand di subdomain (berbahaya)
+login.bca.co.id.verifikasi-akun.xyz
+
 # C. Ditolak (error "Tidak ada domain yang valid")
 8.8.8.8
 klikbca%.com

@@ -33,13 +33,19 @@ _DOMAIN_RE = re.compile(r"[a-z0-9.-]{1,253}")
 _cache: dict[str, tuple[float, dict]] = {}
 
 
+def host(raw: str) -> str:
+    """Domain, host, atau URL -> host yang valid (subdomain tetap ada). "" kalau tidak valid atau berupa IP."""
+    raw = raw.strip().lower().removeprefix("*.")
+    h = _host(raw) if raw else ""
+    if not h or not _DOMAIN_RE.fullmatch(h) or _parse_ip(h):
+        return ""
+    return h
+
+
 def normalize(raw: str) -> str:
     """Domain, host, atau URL -> domain induk yang valid. "" kalau tidak valid atau berupa IP."""
-    raw = raw.strip().lower().removeprefix("*.")
-    host = _host(raw) if raw else ""
-    if not host or not _DOMAIN_RE.fullmatch(host) or _parse_ip(host):
-        return ""
-    return _tld(host).top_domain_under_public_suffix or ""
+    h = host(raw)
+    return (_tld(h).top_domain_under_public_suffix or "") if h else ""
 
 
 async def _fetch(client: httpx.AsyncClient, domain: str) -> list | str:

@@ -55,7 +55,7 @@ User belum menyebut alasannya. Asumsi kerja: fitur ini memperkuat deteksi phishi
   1. Ambil bagian subdomain lewat `tldextract`, dengan daftar suffix bawaan seperti di `extractor.py`.
   2. Pecah di `.` dan `-` jadi token.
   3. Kena kalau ada token yang sama persis dengan nama brand, dan domain induknya tidak ada di daftar domain resmi brand itu.
-- Sinyal baru di `scorer.py`: "Nama brand dipakai di subdomain domain lain", **+25**, dihitung sekali. Tambahkan juga ke tabel bobot di ROADMAP.
+- Sinyal baru di `scorer.py`: "Nama brand dipakai di subdomain domain lain", **+25**, dihitung sekali. **Revisi 2026-12-18: dinaikkan ke +30** atas permintaan user, karena `login.bca.co.id.verifikasi-akun.xyz` (domain karangan, tanpa data VirusTotal/WHOIS) berlabel Aman. False positive seperti `apple.tokobuah.com` kini ikut Waspada, dan itu diterima. Tambahkan juga ke tabel bobot di ROADMAP.
   - Alasan bobot: kalau sendirian, skor 25 masih "Aman", jadi false positive (misalnya `apple.tokobuah.com`) tidak langsung berlabel Waspada. Kalau digabung umur domain di bawah 30 hari (+15), skornya 40 dan berlabel Waspada.
 - Dijalankan di semua tab yang punya `iocs["domains"]`: Teks, Link, Screenshot, Email, dan Subdomain. Hasilnya disimpan di `result`, misalnya `result["impersonation"]`.
 - Halaman hasil: alasan yang bisa dibaca orang awam, misalnya "Nama BCA dipakai di subdomain akun-aman.xyz, yang bukan domain resmi BCA". Detailnya juga muncul di Mode Teknis.

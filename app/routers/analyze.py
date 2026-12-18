@@ -109,8 +109,13 @@ async def analyze(
     else:
         raise HTTPException(400, "Jenis input tidak dikenal")
 
-    # Di tab Subdomain, brand dicek di seluruh daftar crt.sh, bukan hanya domain yang diketik.
-    impersonation = rep["crtsh"].get("flagged", []) if kind == "subdomain" else brand_check.impersonations(iocs["domains"])
+    # Di tab Subdomain, brand dicek di seluruh daftar crt.sh plus host yang diketik
+    # (domain karangan tidak ada di crt.sh, jadi login.bca.co.id.akun-aman.xyz harus dicek sendiri).
+    if kind == "subdomain":
+        impersonation = rep["crtsh"].get("flagged", [])
+        impersonation = impersonation + [f for f in brand_check.impersonations([subdomains.host(domain)]) if f not in impersonation]
+    else:
+        impersonation = brand_check.impersonations(iocs["domains"])
     result = {
         "time": datetime.now().astimezone().isoformat(timespec="seconds"),
         "input": inp,
