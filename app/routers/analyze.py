@@ -6,14 +6,18 @@ setelah halaman hasil terkirim, jadi pengguna tidak ikut menunggu.
 
 import asyncio
 import logging
+import os
 from datetime import datetime
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 from app.i18n import STRINGS, pick_lang
 from app.routers.pages import templates
 from app.services import ai_analyzer, email_parser, notifier, reputation
 from app.services.extractor import extract
+from app.services.redactor import redact, redact_deep
 from app.services.scorer import score
 
 log = logging.getLogger(__name__)
@@ -23,11 +27,31 @@ router = APIRouter()
 MAGIC = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg"}
 
 
+MAX_UPLOAD = 5 * 1024 * 1024
+
+
+def _client_ip(request: Request) -> str:
+    # Di Render (di belakang Cloudflare) IP asli ada di True-Client-IP, yang ditimpa edge Render jadi tidak bisa
+    # dipalsukan. X-Forwarded-For tidak dipakai karena entri paling kirinya bisa diisi pengirim.
+    return (os.getenv("RENDER") and request.headers.get("true-client-ip")) or get_remote_address(request)
+
+
+limiter = Limiter(key_func=_client_ip)
+
+
 def _image_type(data: bytes) -> str | None:
     return next((mime for sig, mime in MAGIC.items() if data.startswith(sig)), None)
 
 
+async def _read(file: UploadFile) -> bytes:
+    data = await file.read(MAX_UPLOAD + 1)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, "File maksimal 5 MB")
+    return data
+
+
 @router.post("/api/analyze")
+@limiter.limit("10/hour")
 async def analyze(
     request: Request,
     background: BackgroundTasks,
@@ -47,9 +71,9 @@ async def analyze(
             raise HTTPException(400, "Input kosong")
         inp["text"] = content
         iocs = extract(content)
-        ai, rep = await asyncio.gather(ai_analyzer.analyze(content, lang=lang), reputation.check_all(iocs))
+        ai, rep = await asyncio.gather(ai_analyzer.analyze(redact(content), lang=lang), reputation.check_all(iocs))
     elif kind == "image":
-        data = await image.read() if image else b""
+        data = await _read(image) if image else b""
         mime = _image_type(data)
         if not mime:
             raise HTTPException(400, "Screenshot harus PNG atau JPG")
@@ -63,13 +87,13 @@ async def analyze(
             raise HTTPException(400, "File .eml belum dipilih")
         inp["filename"] = eml.filename
         try:
-            email = email_parser.parse(await eml.read())
+            email = email_parser.parse(await _read(eml))
         except Exception as e:  # charset aneh atau MIME rusak
             log.warning("Gagal parse .eml: %s", type(e).__name__)
             raise HTTPException(400, "File .eml tidak bisa dibaca") from e
         content = email.pop("text")  # isi email tidak ikut report.json, cukup metadata dan nama file
         iocs = extract(content)
-        ai, rep = await asyncio.gather(ai_analyzer.analyze(content, lang=lang), reputation.check_all(iocs))
+        ai, rep = await asyncio.gather(ai_analyzer.analyze(redact(content), lang=lang), reputation.check_all(iocs))
     else:
         raise HTTPException(400, "Jenis input tidak dikenal")
 
@@ -88,5 +112,6 @@ async def analyze(
             email_auth_failed=bool(email and email["auth_failed"]),
         ),
     }
-    background.add_task(notifier.send, result)
+    # Halaman hasil menampilkan data asli ke pemiliknya; Telegram hanya menerima versi yang sudah diredaksi.
+    background.add_task(notifier.send, redact_deep(result))
     return templates.TemplateResponse(request, "result.html", {"lang": lang, "t": STRINGS[lang], "r": result})

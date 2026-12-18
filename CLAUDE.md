@@ -10,13 +10,14 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 ## Status (per 2026-12-18)
 
-- Fase 1–5 selesai. Commit terakhir fase: `a35f028 Fase 5: GitHub Actions pytest, test skor per sinyal, badge README`.
-- `pytest`: 104 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
+- Fase 1–5 selesai. Fase 6 sebagian: redaksi (`app/services/redactor.py`), rate limit `slowapi` 10/jam, batas upload 5 MB, disclaimer, `render.yaml`, dan cek riwayat git (bersih) sudah dikerjakan.
+- Deploy **ditunda atas permintaan user**. Alternatif yang sempat dibahas: Vercel (perlu Telegram di-await, upload maks 4 MB, IP dari `x-real-ip`, rate limit/cache memori tidak andal di serverless).
+- `pytest`: 128 test lulus di lokal, dan GitHub Actions (`.github/workflows/tests.yml`) jalan di setiap push.
 - Repo: github.com/FathanMorgan/Shiden-Project, masih **privat**.
 
 ## Langkah berikutnya
 
-1. **Fase 6: Publikasi** (lihat ROADMAP): `redactor.py` + test, rate limit, batas upload, disclaimer, atribusi Google, `render.yaml`, deploy Render, cek riwayat git, lalu repo dibuka publik.
+1. **Sisa Fase 6** (lihat ROADMAP): pilih platform dan deploy (Render atau Vercel), lalu repo dibuka publik, lalu Checklist portofolio. Tunggu user memintanya.
 2. **Setelah Fase 6: Cek IP + GeoIP** (bagian "Rencana berikutnya" di ROADMAP). Jangan dimulai sebelum Fase 6 selesai atau sebelum user memintanya.
    - Reputasi IP lewat VirusTotal `GET /api/v3/ip_addresses/{ip}`: tampilkan apakah IP sudah pernah dicek (404 = belum ada data) dan jumlah engine malicious.
    - GeoIP: negara, ASN, dan pemilik jaringan dari respons VirusTotal. Kota butuh sumber tambahan, misalnya MaxMind GeoLite2 lokal.

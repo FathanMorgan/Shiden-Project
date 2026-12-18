@@ -40,6 +40,7 @@ def test_language_switch():
 
 import pytest  # noqa: E402
 
+from app.routers.analyze import MAX_UPLOAD, limiter  # noqa: E402
 from app.services import ai_analyzer, notifier, reputation  # noqa: E402
 
 SAMPLES = Path(__file__).parent.parent / "Shiden_Testfile"
@@ -66,6 +67,7 @@ def mocked(monkeypatch):
     monkeypatch.setattr(ai_analyzer, "analyze", fake_ai)
     monkeypatch.setattr(reputation, "check_all", fake_rep)
     monkeypatch.setattr(notifier, "send", fake_send)
+    limiter.reset()  # batas 10 cek per jam berlaku lintas test
     return calls
 
 
@@ -129,3 +131,39 @@ def test_analyze_empty_and_unknown(mocked):
     assert client.post("/api/analyze", data={"kind": "text", "text": "  "}).status_code == 400
     assert client.post("/api/analyze", data={"kind": "zip"}).status_code == 400
     assert not mocked["sent"]
+
+
+def test_redaction_before_gemini_and_telegram(mocked):
+    text = "Transfer ke BCA 1234567890, konfirmasi WA 081234567890 atau cs@bank-palsu.xyz, cek bit.ly/abc"
+    r = client.post("/api/analyze", data={"kind": "text", "text": text})
+    assert r.status_code == 200
+    redacted = "Transfer ke BCA [REKENING], konfirmasi WA [NOMOR_HP] atau [EMAIL]@bank-palsu.xyz, cek bit.ly/abc"
+    assert mocked["ai"][0]["text"] == redacted
+    assert mocked["rep"][0]["urls"] == ["bit.ly/abc"]  # IOC tetap diambil dari teks asli
+    sent = mocked["sent"][0]
+    assert sent["input"]["text"] == redacted and "081234567890" not in str(sent)
+
+
+def test_redaction_eml_header(mocked):
+    raw = (SAMPLES / "4_email" / "01_phishing_bank_lampiran_apk.eml").read_bytes()
+    client.post("/api/analyze", data={"kind": "eml"}, files={"eml": ("bank.eml", raw, "message/rfc822")})
+    assert "[EMAIL]@" in mocked["ai"][0]["text"] and "[EMAIL]@" in mocked["sent"][0]["email"]["from"]
+
+
+def test_upload_too_large(mocked):
+    big = b"\x89PNG\r\n\x1a\n" + b"0" * MAX_UPLOAD
+    r = client.post("/api/analyze", data={"kind": "image"}, files={"image": ("big.png", big, "image/png")})
+    assert r.status_code == 413 and not mocked["ai"]
+
+
+def test_screenshot_warning_and_logging_notice():
+    r = client.get("/")
+    assert "Tutupi nomor rekening dan data pribadimu sebelum upload." in r.text
+    assert "dicatat untuk pemantauan" in r.text
+
+
+def test_rate_limit_10_per_hour(mocked):
+    for _ in range(10):
+        assert client.post("/api/analyze", data={"kind": "text", "text": "halo"}).status_code == 200
+    r = client.post("/api/analyze", data={"kind": "text", "text": "halo"})
+    assert r.status_code == 429 and len(mocked["sent"]) == 10

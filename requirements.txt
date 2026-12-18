@@ -4,6 +4,7 @@ jinja2
 python-multipart
 pydantic-settings
 httpx
+slowapi
 google-genai
 python-whois
 tldextract

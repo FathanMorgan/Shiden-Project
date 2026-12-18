@@ -4,7 +4,7 @@
 
 Tempel pesan, link, screenshot chat, atau email yang mencurigakan, lalu dapatkan label **Aman / Waspada / Bahaya** dengan penjelasan bahasa sehari-hari.
 
-> **Status: Fase 5 dari 6 selesai.** Alur penuh sudah jalan di lokal untuk keempat jenis input, dan `pytest` dijalankan GitHub Actions di setiap push. Belum di-deploy dan belum ada redaksi data pribadi (Fase 6). Rencana lengkap ada di [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status: Fase 6 (publikasi) sedang berjalan.** Redaksi data pribadi, rate limit, dan batas upload sudah aktif. Deploy ke Render menyusul. Rencana lengkap ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Fitur
 
@@ -21,9 +21,9 @@ Tempel pesan, link, screenshot chat, atau email yang mencurigakan, lalu dapatkan
 
 1. Pengguna mengirim input lewat form di halaman utama.
 2. Server mengambil URL, domain, dan IP dari input. Untuk `.eml`, header SPF/DKIM/DMARC dan lampiran ikut dibaca.
-3. Analisis Gemini dan cek reputasi jalan bersamaan. Untuk screenshot, Gemini jalan dulu karena URL baru diketahui setelah gambar dibaca.
+3. `redactor.py` menyamarkan nomor HP, rekening, NIK, dan email. Analisis Gemini (teks yang sudah diredaksi) dan cek reputasi jalan bersamaan. Untuk screenshot, Gemini jalan dulu karena URL baru diketahui setelah gambar dibaca.
 4. `scorer.py` menjumlahkan poin dari tiap sinyal.
-5. Halaman hasil langsung tampil. Notifikasi Telegram dikirim di latar belakang, jadi pengguna tidak ikut menunggu.
+5. Halaman hasil langsung tampil. Notifikasi Telegram (versi yang sudah diredaksi) dikirim di latar belakang, jadi pengguna tidak ikut menunggu.
 
 Server **tidak pernah** membuka atau mengunduh link dari input. Link hanya dikirim ke VirusTotal dan Google Safe Browsing.
 
@@ -135,8 +135,12 @@ Semua API luar (Gemini, VirusTotal, Safe Browsing, WHOIS, Telegram) di-mock, jad
 - Pesan pengguna dibungkus sebagai data di prompt Gemini. Output AI wajib JSON dan divalidasi Pydantic.
 - Jenis screenshot dicek dari isi file, bukan dari nama atau Content-Type.
 - Gagal kirim ke Telegram hanya dicatat di log, tidak membuat cek pengguna gagal.
+- **Redaksi data pribadi**: nomor HP, rekening, NIK, dan nama akun email diganti token (`[NOMOR_HP]`, `[REKENING]`, `[NIK]`, `[EMAIL]@domain`) sebelum teks dikirim ke Gemini dan sebelum hasil dikirim ke Telegram. URL dan domain dibiarkan karena itu IOC.
+- Screenshot tidak bisa diredaksi otomatis. Form meminta pengguna menutupi data pribadi sebelum upload, dan gambar asli tidak diteruskan ke Telegram (hanya nama file).
+- **Rate limit** 10 cek per IP per jam (`slowapi`). Di Render, IP dibaca dari header `True-Client-IP`, bukan `X-Forwarded-For` yang bisa dipalsukan.
+- **Upload** hanya PNG/JPG/.eml, maksimal 5 MB. Lampiran di dalam .eml hanya di-hash (SHA-256), tidak disimpan atau dibuka.
 - Data di free tier Gemini dapat dipakai Google. Saat menguji, jangan tempel nomor HP atau rekening asli orang lain.
 
 ## Catatan
 
-Proyek portofolio non-komersial. Label **Aman** berarti tidak ditemukan tanda bahaya, bukan jaminan pesan itu aman. Advisory provided by Google.
+Proyek portofolio non-komersial: VirusTotal Public API dan Google Safe Browsing hanya boleh dipakai untuk non-komersial. Hasil cek dicatat ke Telegram untuk pemantauan setelah data pribadi disamarkan. Label **Aman** berarti tidak ditemukan tanda bahaya, bukan jaminan pesan itu aman. Advisory provided by Google.

@@ -91,7 +91,7 @@
       </section>
 
       {% for key, icon, accept, hint in [
-        ("image", "image", "image/png,image/jpeg", ""),
+        ("image", "image", "image/png,image/jpeg", t.image_hint),
         ("eml", "mail", ".eml,message/rfc822", t.eml_hint)] %}
       <section role="tabpanel" id="panel-{{ key }}" aria-labelledby="tab-{{ key }}" data-panel="{{ key }}" hidden>
         <p id="title-{{ key }}" class="font-display uppercase text-ink-muted">{{ t[key ~ "_title"] }}</p>

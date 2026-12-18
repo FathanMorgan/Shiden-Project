@@ -1,0 +1,23 @@
+# Blueprint Render: Dashboard > New > Blueprint, pilih repo ini.
+# Nilai API key diisi di Environment Variables Render (sync: false), tidak pernah di file ini.
+services:
+  - type: web
+    name: shiden
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: VT_API_KEY
+        sync: false
+      - key: GSB_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false

@@ -20,6 +20,7 @@ STRINGS = {
         "link_placeholder": "contoh-link.xyz/hadiah",
         "link_hint": "Link tidak akan dibuka. Shiden hanya mencocokkannya dengan daftar situs berbahaya.",
         "image_title": "Upload screenshot chat (PNG/JPG)",
+        "image_hint": "Tutupi nomor rekening dan data pribadimu sebelum upload.",
         "eml_title": "Upload file email (.eml)",
         "eml_hint": 'Di Gmail: buka email, menu titik tiga, lalu "Download message".',
         "drop": "Tarik file ke sini atau klik untuk memilih",
@@ -52,6 +53,7 @@ STRINGS = {
         "reply_to_mismatch": "Reply-To beda domain dengan From",
         "disclaimer": "Hasil cek bukan jaminan. Label Aman berarti tidak ditemukan tanda bahaya, bukan pasti aman.",
         "sources": "Sumber data: VirusTotal, Google Safe Browsing, WHOIS, dan Gemini.",
+        "logging": "Hasil cek dicatat untuk pemantauan setelah nomor HP, rekening, NIK, dan email disamarkan. Proyek portofolio non-komersial.",
     },
     "en": {
         "tagline": "See what a message really is before you click.",
@@ -70,6 +72,7 @@ STRINGS = {
         "link_placeholder": "example-link.xyz/prize",
         "link_hint": "The link is never opened. Shiden only matches it against lists of dangerous sites.",
         "image_title": "Upload a chat screenshot (PNG/JPG)",
+        "image_hint": "Cover your account numbers and personal data before uploading.",
         "eml_title": "Upload an email file (.eml)",
         "eml_hint": 'In Gmail: open the email, the three-dot menu, then "Download message".',
         "drop": "Drag a file here or click to choose",
@@ -102,6 +105,7 @@ STRINGS = {
         "reply_to_mismatch": "Reply-To domain differs from From",
         "disclaimer": "Results are not a guarantee. A Safe label means no warning signs were found, not that it is certainly safe.",
         "sources": "Data sources: VirusTotal, Google Safe Browsing, WHOIS, and Gemini.",
+        "logging": "Check results are logged for monitoring after phone numbers, account numbers, ID numbers, and emails are masked. Non-commercial portfolio project.",
     },
 }
 

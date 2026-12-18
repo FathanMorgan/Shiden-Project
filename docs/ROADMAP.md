@@ -261,8 +261,8 @@ Fase 1–4 menghasilkan versi untuk dipakai sendiri, Fase 5 menyimpannya ke GitH
 
 ### Fase 6: Publikasi
 
-- [ ] `redactor.py` + `test_redactor.py`, disisipkan sebelum Gemini dan sebelum `notifier.py`
-- [ ] Rate limit, batas upload, disclaimer, dan atribusi Google sesuai bagian Keamanan dan privasi
+- [x] `redactor.py` + `test_redactor.py`, disisipkan sebelum Gemini dan sebelum `notifier.py`
+- [x] Rate limit, batas upload, disclaimer, dan atribusi Google sesuai bagian Keamanan dan privasi
 - [ ] `render.yaml`, deploy ke Render, API key dipindah ke Environment Variables Render
 - [ ] Cek riwayat git dari file rahasia, lalu ubah repo jadi publik
 - [ ] Selesaikan Checklist portofolio di bawah
