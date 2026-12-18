@@ -112,3 +112,16 @@ async def check_ips(ips: list[str], limit: int = MAX_REQUESTS, client: httpx.Asy
 
     async with client or httpx.AsyncClient() as c:
         return [await _lookup(c, "ip_addresses/" + ip, "ip", ip, key, _geo) for ip in public] + private
+
+
+async def check_domains(hosts: list[str], limit: int = MAX_REQUESTS, client: httpx.AsyncClient | None = None) -> list[dict]:
+    """Reputasi maksimal `limit` host (subdomain) lewat GET /api/v3/domains/{host}. Tidak pernah raise."""
+    hosts = hosts[: max(limit, 0)]
+    if not hosts:
+        return []
+    key = settings.vt_api_key.get_secret_value()
+    if not key:
+        return [{"domain": h, "error": "VT_API_KEY belum diisi"} for h in hosts]
+
+    async with client or httpx.AsyncClient() as c:
+        return [await _lookup(c, "domains/" + h, "domain", h, key) for h in hosts]

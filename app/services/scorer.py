@@ -24,7 +24,7 @@ def score(
     impersonation = brand_check.impersonations(): brand di subdomain domain lain.
     Kembalikan {"score", "label", "signals": [{"signal", "points"}]}; tiap sinyal dihitung sekali.
     """
-    vt = [*reputation.get("virustotal", []), *reputation.get("virustotal_ip", [])]
+    vt = [*reputation.get("virustotal", []), *reputation.get("virustotal_ip", []), *reputation.get("virustotal_domain", [])]
     vt_max = max((r.get("malicious", 0) for r in vt), default=0)
     checks = [
         (bool(reputation.get("safebrowsing", {}).get("matches")), "URL ada di daftar Google Safe Browsing", 40),

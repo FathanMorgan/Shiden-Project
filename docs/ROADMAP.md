@@ -283,7 +283,7 @@ Dikerjakan atas permintaan user sebelum deploy Fase 6. IP privat atau khusus tid
 Dikerjakan atas permintaan user sebelum deploy Fase 6. Desain: [superpowers/specs/2026-12-18-subdomain-design.md](superpowers/specs/2026-12-18-subdomain-design.md).
 
 - [x] Deteksi nama brand (bank, e-wallet, marketplace, kurir, layanan global) di subdomain domain lain (`brand_check.py`), sinyal +25
-- [ ] Reputasi host subdomain lewat VirusTotal `GET /api/v3/domains/{host}`, memakai sisa kuota setelah URL dan IP
+- [x] Reputasi host subdomain lewat VirusTotal `GET /api/v3/domains/{host}`, memakai sisa kuota setelah URL dan IP
 - [ ] Tab **Subdomain**: daftar subdomain dari log sertifikat crt.sh, ditambah WHOIS dan VirusTotal domain induk, tanpa AI
 
 ## Keamanan dan privasi

@@ -227,3 +227,60 @@ def test_check_all_runs_three_checks(monkeypatch):
     assert len(res["virustotal"]) == 3
     assert res["safebrowsing"]["n"] == 3
     assert res["domain_age"] == [{"domain": "a.com"}, {"domain": "b.com"}]
+
+
+# --- VirusTotal host (subdomain) ---
+
+
+def test_vt_domain_lookup_path():
+    seen = []
+
+    def handler(req):
+        seen.append(req.url.path)
+        return vt_ok(malicious=4)
+
+    [res] = asyncio.run(virustotal.check_domains(["login.akun-aman.xyz"], client=mock_client(handler)))
+    assert seen == ["/api/v3/domains/login.akun-aman.xyz"]
+    assert res["domain"] == "login.akun-aman.xyz" and res["malicious"] == 4
+
+
+def test_vt_domain_limit_and_no_key(monkeypatch):
+    calls = []
+    hosts = ["a.x.com", "b.x.com"]
+    assert asyncio.run(virustotal.check_domains(hosts, limit=0, client=mock_client(calls.append))) == []
+    monkeypatch.setattr(settings, "vt_api_key", SecretStr(""))
+    assert asyncio.run(virustotal.check_domains(hosts, limit=1)) == [{"domain": "a.x.com", "error": "VT_API_KEY belum diisi"}]
+    assert not calls
+
+
+def _patch_all(monkeypatch):
+    calls = {}
+
+    def fake(name):
+        async def f(items, limit=None):
+            calls[name] = (list(items), limit)
+            return []
+
+        return f
+
+    monkeypatch.setattr(virustotal, "check_urls", fake("urls"))
+    monkeypatch.setattr(virustotal, "check_ips", fake("ips"))
+    monkeypatch.setattr(virustotal, "check_domains", fake("domains"))
+    monkeypatch.setattr(safebrowsing, "check_urls", fake("gsb"))
+    monkeypatch.setattr(domain_age, "check_domains", fake("age"))
+    return calls
+
+
+def test_check_all_hosts_use_leftover_quota(monkeypatch):
+    calls = _patch_all(monkeypatch)
+    iocs = {"urls": ["http://a.x.com/1"], "domains": ["a.x.com", "www.y.com", "z.com"], "ips": ["8.8.8.8", "192.168.1.1"]}
+    res = asyncio.run(reputation.check_all(iocs))
+    assert calls["domains"] == (["a.x.com"], 2)  # 4 - 1 URL - 1 IP publik; www dan tanpa subdomain dilewati
+    assert res["virustotal_domain"] == []
+
+
+def test_check_all_three_urls_no_host_quota(monkeypatch):
+    calls = _patch_all(monkeypatch)
+    iocs = {"urls": ["http://a.x.com/1", "http://b.x.com", "http://c.x.com"], "domains": ["a.x.com"], "ips": ["8.8.8.8"]}
+    asyncio.run(reputation.check_all(iocs))
+    assert calls["ips"][1] == 1 and calls["domains"][1] == 0

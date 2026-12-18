@@ -204,3 +204,13 @@ def test_brand_impersonation_shown(mocked):
     assert "Nama BCA dipakai di subdomain akun-aman[.]xyz, yang bukan domain resmi BCA" in r.text
     assert "BRAND" in r.text  # baris Mode Teknis
     assert mocked["sent"][0]["impersonation"][0]["brand"] == "BCA"
+
+
+def test_analyze_shows_vt_host(mocked, monkeypatch):
+    async def rep_host(iocs):
+        return {**CLEAN, "virustotal_domain": [{"domain": "login.akun-aman.xyz", "found": True, "malicious": 6, "total": 90}]}
+
+    monkeypatch.setattr(reputation, "check_all", rep_host)
+    r = client.post("/api/analyze", data={"kind": "link", "url": "https://login.akun-aman.xyz/"})
+    assert r.status_code == 200 and "VIRUSTOTAL HOST" in r.text
+    assert r.text.count("login[.]akun-aman[.]xyz: 6/90 malicious") == 2  # ringkasan + Mode Teknis
