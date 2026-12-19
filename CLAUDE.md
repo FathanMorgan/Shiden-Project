@@ -17,7 +17,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 
 ## Sesi terakhir (2026-12-19)
 
-- **Suara dan animasi pixel** dikerjakan di branch `fitur-suara` (sudah di-push, belum digabung ke `main`). Detail di `docs/DESIGN.md` bagian Suara dan Layar pembuka.
+- **Suara dan animasi pixel** dikerjakan di branch `fitur-suara` (sudah digabung ke `main`). Detail di `docs/DESIGN.md` bagian Suara dan Layar pembuka.
   - Semua bunyi dibuat Web Audio di `app/static/app.js` (modul `sound`), tanpa file audio. Musik chiptune (loop Am F C G) mulai di interaksi pertama, karena browser melarang suara sebelum user klik. Efek: klik, arpeggio pindah halaman, ketukan analisis tiap 200 ms (sama dengan satu blok loading), jingle hasil per label lewat `data-verdict` di `result.html`, dan nada error.
   - **Musik tidak putus saat pindah halaman.** Link internal dan form `/api/analyze` dikirim lewat `fetch`, lalu `<body>` ditukar (`show()`), riwayat lewat `history.pushState({html})`, dan setiap init ulang lewat `init()`. Akibatnya:
     - `<head>` tidak ikut ditukar, jadi semua CSS halaman pindah ke `base.html`.
@@ -29,7 +29,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
   - Animasi `.px-enter` (layar terbuka 6 langkah, 240 ms). Tab dan tautan bahasa turun 4 px saat ditekan.
   - `docs/DESIGN.md`: "suara 8-bit" dihapus dari daftar klise game.
   - **Sudah diuji di Chrome:** ganti bahasa tanpa reload, Mulai, error Decode, hasil IP 8.8.8.8 dengan musik tetap jalan, tombol volume, "Cek pesan lain", dan Back browser.
-  - **Belum diuji di browser** (koneksi Chrome terputus): panel Opsi, efek tetap bunyi saat musik mati, Firefox/Safari, dan upload gambar/`.eml` lewat `fetch`.
+  - Panel Opsi dan efek saat musik mati sudah diuji user dan berjalan baik. Belum diuji: Firefox/Safari dan upload gambar/`.eml` lewat `fetch`.
 - **Subagent dicabut atas permintaan user.** Subagent memakan sekitar 40k token untuk pekerjaan yang bisa selesai dengan sekitar 3k token. Aturan larangan subagent ada di `~/.claude/CLAUDE.md`; file agent dipindah ke `~/.claude/agents-nonaktif/`.
 
 ## Sesi sebelumnya (2026-12-18)
@@ -50,7 +50,7 @@ Catatan untuk Claude Code supaya sesi di device mana pun bisa melanjutkan tanpa 
 1. **Sisa Fase 6** (lihat ROADMAP): pilih platform dan deploy (Render atau Vercel), lalu repo dibuka publik, lalu Checklist portofolio. Tunggu user memintanya.
 2. **Cek IP + GeoIP** sudah dikerjakan sebelum deploy, atas permintaan user: tab **IP** di form (`kind=ip`, sinyal IP mentah tidak dihitung), `virustotal.check_ips()`, hasil di `reputation["virustotal_ip"]`, bahan uji di `Shiden_Testfile/5_ip/`. Sisa: kota (MaxMind GeoLite2), belum diminta.
 3. **Cek subdomain** sudah digabung ke `main`. **Tab Decode** sudah digabung ke `main`.
-4. **Fitur suara** (`fitur-suara`): uji panel Opsi di browser, lalu gabung ke `main` kalau user setuju.
+4. **Fitur suara** sudah digabung ke `main`.
 
 ## Aturan dari user
 
