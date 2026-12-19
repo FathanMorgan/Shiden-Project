@@ -103,9 +103,45 @@
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 4 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23A78BFA' d='M0 2h1v1H0zM1 1h1v1H1zM2 0h1v1H2zM3 1h1v1H3z'/%3E%3C/svg%3E") repeat-x;
     }
 
+    /* CSS semua halaman ada di sini: pindah halaman hanya menukar <body>, <head> tidak ikut diganti. */
+
+    /* Layar pembuka (index) */
+    html:not([data-intro]) #intro, html[data-intro] #app { display: none; }
+
+    /* Loading: 20 blok terisi satu per satu (clip 5% per frame selalu jatuh di celah antar-blok). */
+    .load-fill { clip-path: inset(0 100% 0 0); animation: load-fill 4s steps(20, jump-start) infinite; }
+    @keyframes load-fill { to { clip-path: inset(0 0 0 0); } }
+    .load-zap { animation: load-zap 800ms steps(1) infinite; }
+    @keyframes load-zap { 50% { visibility: hidden; } }
+
+    /* Halaman hasil */
+    .st-safe { --st: #4ADE80; }
+    .st-warn { --st: #FBBF24; }
+    .st-danger { --st: #F87171; }
+
+    /* Label muncul 3 frame (sekitar 300 ms): kotak kosong, border menyala, lalu isi lengkap. */
+    .label-box { border-color: var(--st); animation: label-border 300ms steps(1) both; }
+    .label-box > * { animation: label-fill 300ms steps(1) both; }
+    @keyframes label-border { 0% { border-color: #2A2438; } 33.3% { border-color: var(--st); } }
+    @keyframes label-fill { 0% { opacity: 0; } 66.6% { opacity: 1; } }
+
+    /* Blok bar skor terisi berurutan, 20 ms per blok, setelah label selesai muncul. */
+    .blk-on { background: var(--st); animation: blk-on 1ms steps(1) backwards; animation-delay: calc(300ms + var(--i) * 20ms); }
+    @keyframes blk-on { from { background: #2A2438; } }
+
+    .dashed-top { border-top: 4px dashed #2A2438; }
+
+    /* Pindah halaman: layar baru terbuka dari atas ke bawah dalam 6 langkah, tanpa transisi halus. */
+    .px-enter { animation: px-enter 240ms steps(6, jump-end) both; }
+    @keyframes px-enter { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+    /* Tab dan tautan ikut turun 4 px saat ditekan, seperti .px-btn. */
+    [role="tab"]:active, nav a:active { transform: translateY(var(--px)); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .px-btn:active { transform: none; }
+      .px-btn:active, [role="tab"]:active, nav a:active { transform: none; }
+      .load-bar, .load-zap { display: none; }
     }
   </style>
   {% block head %}{% endblock %}
@@ -120,7 +156,16 @@
         <span class="font-display font-bold text-[32px] leading-8 tracking-wider uppercase">SHIDEN</span>
         <span class="font-jp text-base text-shiden-light" lang="ja">紫電</span>
       </a>
-      {% block header_action %}{% endblock %}
+      <div class="flex items-center gap-2">
+        {% block header_action %}{% endblock %}
+        <!-- Musik on/off (efek klik tetap bunyi), disimpan di localStorage. JS menyetel aria-pressed dan ikonnya. -->
+        <button type="button" data-music-toggle aria-pressed="true" title="{{ t.music }}"
+                class="px-box px-btn flex items-center border-edge bg-panel px-3 py-2 text-shiden-light focus:outline-none focus-visible:border-shiden-light">
+          <span class="sr-only">{{ t.music }}</span>
+          <span data-sound="on" class="px-icon px-art w-6 h-6" aria-hidden="true">{% include "volume.svg" %}</span>
+          <span data-sound="off" class="px-icon px-art w-6 h-6" aria-hidden="true" hidden>{% include "volume-x.svg" %}</span>
+        </button>
+      </div>
       </div>
       <p class="mt-2 text-ink-muted">{{ t.tagline }}</p>
       <span aria-hidden="true" lang="ja"

@@ -2,33 +2,13 @@
 
 {% block title %}{{ t["label_" ~ r.label] | upper }} · SHIDEN 紫電{% endblock %}
 
-{% block head %}
-  <style>
-    .st-safe { --st: #4ADE80; }
-    .st-warn { --st: #FBBF24; }
-    .st-danger { --st: #F87171; }
-
-    /* Label muncul 3 frame (sekitar 300 ms): kotak kosong, border menyala, lalu isi lengkap. */
-    .label-box { border-color: var(--st); animation: label-border 300ms steps(1) both; }
-    .label-box > * { animation: label-fill 300ms steps(1) both; }
-    @keyframes label-border { 0% { border-color: #2A2438; } 33.3% { border-color: var(--st); } }
-    @keyframes label-fill { 0% { opacity: 0; } 66.6% { opacity: 1; } }
-
-    /* Blok bar skor terisi berurutan, 20 ms per blok, setelah label selesai muncul. */
-    .blk-on { background: var(--st); animation: blk-on 1ms steps(1) backwards; animation-delay: calc(300ms + var(--i) * 20ms); }
-    @keyframes blk-on { from { background: #2A2438; } }
-
-    .dashed-top { border-top: 4px dashed #2A2438; }
-  </style>
-{% endblock %}
-
 {% block content %}
 {% set k, icon, kanji = {"Aman": ("safe", "check", "安全"), "Waspada": ("warn", "warning-diamond", "注意"), "Bahaya": ("danger", "close", "危険")}[r.label] %}
 {% set ai = r.ai %}
 {% set rep = r.reputation %}
 {% set reasons = ai.reasons[1:] if ai.reasons else r.signals | map(attribute="signal") | list %}
 
-<section class="st-{{ k }} px-box border-edge bg-panel" aria-labelledby="result-title">
+<section data-verdict="{{ k }}" class="st-{{ k }} px-box border-edge bg-panel" aria-labelledby="result-title">
   <h1 id="result-title" class="flex h-10 items-center bg-shiden px-4 font-display text-base uppercase text-white">{{ t.result_title }}</h1>
 
   <div class="space-y-6 p-4 sm:p-6">

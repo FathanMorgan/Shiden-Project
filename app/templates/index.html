@@ -5,16 +5,6 @@
     // Layar pembuka sekali per sesi. Diputuskan sebelum render supaya form tidak berkedip dulu.
     try { if (!sessionStorage.getItem('shiden-intro')) document.documentElement.dataset.intro = ''; } catch (e) {}
   </script>
-  <style>
-    html:not([data-intro]) #intro, html[data-intro] #app { display: none; }
-
-    /* Loading: 20 blok terisi satu per satu (clip 5% per frame selalu jatuh di celah antar-blok). */
-    .load-fill { clip-path: inset(0 100% 0 0); animation: load-fill 4s steps(20, jump-start) infinite; }
-    @keyframes load-fill { to { clip-path: inset(0 0 0 0); } }
-    .load-zap { animation: load-zap 800ms steps(1) infinite; }
-    @keyframes load-zap { 50% { visibility: hidden; } }
-    @media (prefers-reduced-motion: reduce) { .load-bar, .load-zap { display: none; } }
-  </style>
 {% endblock %}
 
 {% block intro %}
@@ -25,23 +15,55 @@
     <p class="mt-4 font-jp text-[32px] leading-8 text-shiden-light" lang="ja">紫電</p>
   </div>
   <p class="text-ink-muted">{{ t.tagline }}</p>
-  <div class="px-glow-hover mt-4">
-    <button type="button" id="play"
-            class="px-box px-btn w-48 border-shiden-light bg-shiden px-4 py-4 font-display text-base uppercase text-white focus:outline-none">
-      {{ t.play }}
-    </button>
+  <!-- Menu utama dan panel Opsi bergantian. Wrapper tanpa kelas display supaya atribut hidden tidak kalah oleh kelas flex. -->
+  <div id="intro-menu">
+    <div class="mt-4 flex flex-col items-center gap-4">
+      <div class="px-glow-hover">
+        <button type="button" id="play"
+                class="px-box px-btn w-48 px-4 py-4 font-display text-base uppercase focus:outline-none border-shiden-light bg-shiden text-white">
+          {{ t.play }}
+        </button>
+      </div>
+      <button type="button" id="options-open" aria-controls="options" aria-expanded="false"
+              class="px-box px-btn w-48 px-4 py-4 font-display text-base uppercase focus:outline-none border-edge bg-panel text-shiden-light focus-visible:border-shiden-light">
+        {{ t.options }}
+      </button>
+    </div>
   </div>
-  <nav aria-label="{{ t.language }}" class="flex gap-4">
-    {% for code, label, name, flag in [
-      ("id", "ID", "Bahasa Indonesia", '<rect width="10" height="3" fill="#F87171"/><rect y="3" width="10" height="3" fill="#F4F4F5"/>'),
-      ("en", "ENG", "English", '<rect width="10" height="6" fill="#F4F4F5"/><rect x="4" width="2" height="6" fill="#F87171"/><rect y="2" width="10" height="2" fill="#F87171"/>')] %}
-    <a href="/?lang={{ code }}" lang="{{ code }}" {% if code == lang %}aria-current="true"{% endif %}
-       class="flex items-center gap-2 border-4 px-3 py-2 font-display text-base uppercase focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-shiden-light {{ 'border-shiden-light bg-shiden text-white' if code == lang else 'border-edge bg-panel text-ink-muted hover:text-ink' }}">
-      <svg class="px-art w-10 h-6" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true">{{ flag | safe }}</svg>
-      <span>{{ label }}</span><span class="sr-only"> {{ name }}</span>
-    </a>
-    {% endfor %}
-  </nav>
+  <div id="options" hidden>
+    <section aria-labelledby="options-title" class="px-box mt-4 flex w-72 flex-col items-center gap-6 border-edge bg-panel p-6">
+      <h2 id="options-title" class="font-display text-base uppercase text-shiden-light">{{ t.options }}</h2>
+      <div class="flex flex-col items-center gap-2">
+        <p class="font-display text-base uppercase text-ink-muted">{{ t.language }}</p>
+        <nav aria-label="{{ t.language }}" class="flex gap-4">
+          {% for code, label, name, flag in [
+            ("id", "ID", "Bahasa Indonesia", '<rect width="10" height="3" fill="#F87171"/><rect y="3" width="10" height="3" fill="#F4F4F5"/>'),
+            ("en", "ENG", "English", '<rect width="10" height="6" fill="#F4F4F5"/><rect x="4" width="2" height="6" fill="#F87171"/><rect y="2" width="10" height="2" fill="#F87171"/>')] %}
+          <a href="/?lang={{ code }}" lang="{{ code }}" {% if code == lang %}aria-current="true"{% endif %}
+             class="flex items-center gap-2 border-4 px-3 py-2 font-display text-base uppercase focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-shiden-light {{ 'border-shiden-light bg-shiden text-white' if code == lang else 'border-edge bg-panel text-ink-muted hover:text-ink' }}">
+            <svg class="px-art w-10 h-6" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true">{{ flag | safe }}</svg>
+            <span>{{ label }}</span><span class="sr-only"> {{ name }}</span>
+          </a>
+          {% endfor %}
+        </nav>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <p class="font-display text-base uppercase text-ink-muted">{{ t.music }}</p>
+        <button type="button" data-music-toggle aria-pressed="true"
+                class="px-box px-btn flex w-48 items-center justify-center gap-2 border-edge bg-void px-4 py-3 font-display text-base uppercase text-shiden-light focus:outline-none focus-visible:border-shiden-light">
+          <span class="sr-only">{{ t.music }}</span>
+          <span data-sound="on" class="px-icon px-art w-6 h-6" aria-hidden="true">{% include "volume.svg" %}</span>
+          <span data-sound="on">{{ t.on }}</span>
+          <span data-sound="off" class="px-icon px-art w-6 h-6" aria-hidden="true" hidden>{% include "volume-x.svg" %}</span>
+          <span data-sound="off" hidden>{{ t.off }}</span>
+        </button>
+      </div>
+      <button type="button" id="options-close"
+              class="px-box px-btn w-48 px-4 py-4 font-display text-base uppercase focus:outline-none flex items-center justify-center gap-2 border-edge bg-panel text-shiden-light focus-visible:border-shiden-light">
+        <span class="px-icon px-art w-6 h-6" aria-hidden="true">{% include "arrow-left.svg" %}</span>{{ t.back }}
+      </button>
+    </section>
+  </div>
 </div>
 {% endblock %}
 
@@ -149,6 +171,7 @@
         <span>{{ t.analyzing }}<span id="dots">…</span></span>
       </p>
     </div>
+    <p id="form-error" role="alert" hidden class="mt-6 text-danger"></p>
   </div>
 </form>
 {% endblock %}

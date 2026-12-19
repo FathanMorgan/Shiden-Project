@@ -190,6 +190,15 @@ Semua animasi memakai `steps()` supaya bergerak per frame seperti pixel art, buk
 - **Hasil muncul**: label status tampil dalam 3 frame (`steps(3)`, total sekitar 300 ms): kotak kosong, border menyala, lalu isi lengkap. Blok bar skor terisi berurutan dalam sekitar 400 ms.
 - Tidak ada efek scanline CRT, layar bergetar, atau partikel melayang.
 - Semua animasi dimatikan kalau pengguna mengaktifkan `prefers-reduced-motion`: hasil langsung tampil, loading cukup teks "Menganalisis…" statis.
+- **Pindah halaman**: layar baru terbuka dari atas ke bawah dalam 6 langkah (`.px-enter`, 240 ms). Tab dan tautan bahasa turun 4 px saat ditekan, sama seperti `.px-btn`.
+
+## Suara
+
+Atas permintaan user, Shiden punya suara chiptune. Semua bunyi dibuat Web Audio di `app/static/app.js` (gelombang square dan triangle), tanpa file audio.
+
+- **Musik latar**: loop 4 bar (Am F C G), mulai di interaksi pertama (browser melarang suara sebelum user klik). Musik tidak berhenti saat pindah halaman karena link internal dan form dibuka lewat `fetch`, lalu `<body>` ditukar tanpa reload.
+- **Efek**: bunyi klik di setiap tombol dan link, arpeggio naik saat pindah halaman, ketukan tiap 200 ms selama analisis (sama dengan satu blok bar loading), dan jingle hasil sesuai label: naik (Aman), bolak-balik (Waspada), turun (Bahaya). Error memakai dua nada rendah.
+- **Tombol musik** ada di header (ikon Pixelarticons `volume-3` dan `volume-x`) dan di panel Opsi layar pembuka (ikon + teks `NYALA` / `MATI`). Tombol ini hanya mematikan musik; efek klik, ketukan analisis, dan jingle hasil tetap bunyi. Pilihan disimpan di `localStorage` (`shiden-music`).
 
 ## Tata letak
 
@@ -209,7 +218,7 @@ Layar penuh yang muncul sekali per sesi browser sebelum alat utama.
 - Ukuran judul 64 px dan 96 px adalah pengecualian dari tabel tipografi, khusus layar ini. Keduanya kelipatan 32 px supaya pixel huruf tetap kotak.
 - Tombol mulai memakai gaya tombol utama "Periksa" (`.px-box .px-btn`, glow pixel saat hover dan fokus), lebar 192 px. Tombol langsung mendapat fokus, jadi Enter juga bisa dipakai.
 - Setelah tombol mulai ditekan, layar pembuka hilang, alat utama tampil, dan fokus pindah ke tab yang aktif. Penanda disimpan di `sessionStorage`, jadi reload dan kembali dari halaman hasil langsung ke alat utama. Tab atau jendela baru menampilkan layar pembuka lagi.
-- Di bawah tombol mulai ada pilihan bahasa: dua kotak `ID` dan `ENG` (Silkscreen 16 px, border 4 px). Di dalam tiap kotak, di kiri teks, ada bendera pixel 40×24 px (grid 10×6, 1 unit = 4 px). `ID`: merah di atas, putih di bawah. `ENG`: bendera Inggris (salib merah di atas putih). Merah memakai `#F87171` dan putih `#F4F4F5` dari palet, tanpa hex baru. Bahasa yang aktif berlatar ungu utama dengan border ungu terang; yang tidak aktif berlatar `#13111C` dengan border `#2A2438`.
+- Di bawah tombol mulai ada tombol sekunder `OPSI` / `OPTIONS` (lebar 192 px, latar `#13111C`, border `#2A2438`, teks ungu terang). Menekannya mengganti tombol Mulai dan Opsi dengan panel Opsi (`.px-box`, lebar 288 px) berisi pilihan bahasa, tombol musik, dan tombol `KEMBALI` untuk menutup panel. Pilihan bahasa: dua kotak `ID` dan `ENG` (Silkscreen 16 px, border 4 px). Di dalam tiap kotak, di kiri teks, ada bendera pixel 40×24 px (grid 10×6, 1 unit = 4 px). `ID`: merah di atas, putih di bawah. `ENG`: bendera Inggris (salib merah di atas putih). Merah memakai `#F87171` dan putih `#F4F4F5` dari palet, tanpa hex baru. Bahasa yang aktif berlatar ungu utama dengan border ungu terang; yang tidak aktif berlatar `#13111C` dengan border `#2A2438`. Mengganti bahasa dari panel Opsi membuka panel itu lagi di bahasa baru.
 - Pilihan bahasa disimpan di cookie `lang` selama 1 tahun. Semua teks antarmuka ada di `app/i18n.py`, bahasa Indonesia sebagai bawaan.
 - Tanpa JavaScript, layar pembuka tidak muncul dan alat utama langsung tampil.
 - **Tombol Kembali**: di header alat utama, sebelah kanan logo. Tombol sekunder (`.px-box .px-btn`, latar `#13111C`, border `#2A2438`, teks ungu terang) berisi ikon `arrow-left` 24 px dan teks `KEMBALI` / `BACK`. Di HP hanya ikonnya yang tampil, teksnya tetap terbaca screen reader. Menekannya menghapus penanda sesi dan kembali ke layar pembuka dengan fokus di tombol mulai. Tanpa JavaScript tombol ini disembunyikan.
@@ -234,7 +243,7 @@ Visual yang dilarang:
 - Emoji di antarmuka web, termasuk ✨🚀🔒🛡️. Ikon hanya dari Pixelarticons.
 - Ikon sparkles atau bintang untuk menandai "AI".
 - Badge "Powered by AI", "AI-Driven", atau "Next-Gen".
-- Klise game: hati/nyawa, koin, "LEVEL UP", "GAME OVER", "PRESS START", karakter atau maskot pixel, suara 8-bit. Shiden memakai gaya pixel, bukan tema game. Pengecualian satu-satunya: tombol `PLAY` di layar pembuka versi bahasa Inggris.
+- Klise game: hati/nyawa, koin, "LEVEL UP", "GAME OVER", "PRESS START", karakter atau maskot pixel. Shiden memakai gaya pixel, bukan tema game. Pengecualian: tombol `PLAY` di layar pembuka versi bahasa Inggris, dan suara chiptune (lihat bagian Suara).
 - Tombol jendela palsu (minimize/maximize/close) yang tidak berfungsi.
 
 Struktur halaman yang dilarang:
