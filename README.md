@@ -1,6 +1,10 @@
-# SHIDEN 紫電
+<h1 align="center">
+  <img src="docs/picture/banner.png" alt="SHIDEN 紫電" width="480">
+</h1>
 
-[![tests](https://github.com/FathanMorgan/Shiden-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/FathanMorgan/Shiden-Project/actions/workflows/tests.yml)
+<p align="center">
+  <a href="https://github.com/FathanMorgan/Shiden-Project/actions/workflows/tests.yml"><img src="https://github.com/FathanMorgan/Shiden-Project/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+</p>
 
 Shiden adalah web untuk mengecek pesan, link, atau email yang mencurigakan. Tempel isinya, lalu Shiden memberi label **Aman / Waspada / Bahaya** dengan penjelasan dalam bahasa sehari-hari dan saran apa yang sebaiknya dilakukan.
 
@@ -35,6 +39,14 @@ Fitur lain:
 - **Notifikasi Telegram** (opsional): setiap hasil cek dikirim ke Telegram pemilik server sebagai ringkasan plus file `report.json`. Data pribadi sudah disamarkan dan semua URL di-defang (`hxxps`, `[.]`).
 
 Server **tidak pernah** membuka atau mengunduh link dari input. Link hanya dikirim ke VirusTotal dan Google Safe Browsing, dan domain hanya dikirim ke crt.sh.
+
+## Tampilan
+
+| Layar pembuka | Form cek |
+| --- | --- |
+| ![Layar pembuka](docs/picture/Dashboard.png) | ![Form cek, tab Decode](docs/picture/Main%20Menu.png) |
+| **Halaman hasil** | **Notifikasi Telegram** |
+| ![Halaman hasil berlabel Waspada](docs/picture/Result.png) | ![Notifikasi hasil cek di Telegram](docs/picture/Result%20Telegram.png) |
 
 ## Cara kerja
 
